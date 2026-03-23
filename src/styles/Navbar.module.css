@@ -1,0 +1,302 @@
+.navbar {
+  background: var(--dark2);
+  border-bottom: 1px solid var(--border);
+  padding: 0.85rem 2rem;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+}
+
+.logo {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--white);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.accent {
+  color: var(--purple-light);
+}
+
+/* ─── Buscador ─── */
+.searchBar {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  background: var(--dark3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  max-width: 520px;
+}
+
+.searchInput {
+  flex: 1;
+  padding: 0.6rem 1rem;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--white);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+}
+
+.searchInput::placeholder {
+  color: #555;
+}
+
+.searchBtn {
+  background: var(--purple);
+  border: none;
+  padding: 0.6rem 1rem;
+  display: flex;
+  align-items: center;
+  transition: background 0.2s;
+}
+
+.searchBtn:hover {
+  background: var(--purple2);
+}
+
+.searchBtn svg {
+  width: 17px;
+  height: 17px;
+  stroke: var(--white);
+}
+
+/* ─── Links de navegación ─── */
+.navLinks {
+  display: flex;
+  gap: 0.1rem;
+  list-style: none;
+  margin-left: auto;
+}
+
+.navLink {
+  font-size: 0.82rem;
+  color: var(--gray);
+  text-decoration: none;
+  padding: 0.4rem 0.8rem;
+  border-radius: var(--radius-sm);
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.navLink:hover {
+  color: var(--white);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* ─── Íconos ─── */
+.iconBtn {
+  width: 36px;
+  height: 36px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.iconBtn:hover {
+  background: var(--purple-bg);
+  border-color: var(--purple);
+}
+
+.iconBtn svg {
+  width: 17px;
+  height: 17px;
+  stroke: var(--gray);
+}
+
+/* ─── Auth buttons ─── */
+.authBtns {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.loginBtn {
+  background: transparent;
+  color: var(--gray);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.45rem 1rem;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.loginBtn:hover {
+  color: var(--white);
+  border-color: var(--purple);
+}
+
+.registerBtn {
+  background: var(--purple);
+  color: var(--white);
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 0.45rem 1rem;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.registerBtn:hover {
+  background: var(--purple2);
+}
+
+/* ─── User menu dropdown ─── */
+.userMenuWrapper {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.userIconBtn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.45rem 0.85rem;
+  color: var(--white);
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.userIconBtn:hover {
+  background: var(--purple-bg);
+  border-color: var(--purple-border);
+}
+
+.userIconBtn svg:first-child {
+  width: 16px;
+  height: 16px;
+  stroke: var(--purple-light);
+}
+
+.userIconName {
+  font-weight: 500;
+  color: var(--white);
+}
+
+.chevron {
+  width: 14px;
+  height: 14px;
+  stroke: var(--gray);
+  transition: transform 0.2s;
+}
+
+.chevronOpen { transform: rotate(180deg); }
+
+.dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  background: var(--dark2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  min-width: 220px;
+  z-index: 300;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  animation: dropdownIn 0.15s ease;
+}
+
+@keyframes dropdownIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.dropdownHeader {
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.dropdownNombre { font-size: 0.875rem; font-weight: 500; color: var(--white); }
+.dropdownEmail  { font-size: 0.72rem; color: var(--gray); }
+.dropdownDivider { height: 1px; background: var(--border); }
+
+.dropdownItem {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  padding: 0.65rem 1rem;
+  background: transparent;
+  border: none;
+  color: var(--gray);
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: all 0.15s;
+  text-align: left;
+}
+
+.dropdownItem:hover { background: var(--purple-bg); color: var(--white); }
+.dropdownItem svg { width: 15px; height: 15px; stroke: var(--gray); flex-shrink: 0; }
+.dropdownItem:hover svg { stroke: var(--purple-light); }
+
+.dropdownItemAdmin {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  padding: 0.65rem 1rem;
+  background: transparent;
+  border: none;
+  color: var(--purple-light);
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: all 0.15s;
+  text-align: left;
+}
+
+.dropdownItemAdmin:hover { background: var(--purple-bg); }
+.dropdownItemAdmin svg { width: 15px; height: 15px; stroke: var(--purple-light); flex-shrink: 0; }
+
+.dropdownItemDanger {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  padding: 0.65rem 1rem;
+  background: transparent;
+  border: none;
+  color: #f87171;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: all 0.15s;
+  text-align: left;
+}
+
+.dropdownItemDanger:hover { background: rgba(248,113,113,0.08); }
+.dropdownItemDanger svg { width: 15px; height: 15px; stroke: #f87171; flex-shrink: 0; }
+
+/* ─── Responsive ─── */
+@media (max-width: 900px) {
+  .navLinks { display: none; }
+  .navbar { padding: 0.75rem 1rem; gap: 0.75rem; }
+}

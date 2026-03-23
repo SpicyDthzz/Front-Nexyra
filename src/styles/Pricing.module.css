@@ -1,0 +1,241 @@
+.section {
+  padding: 5rem 2rem;
+  background: var(--dark2);
+}
+
+.inner {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+/* ─── Header ─── */
+.header {
+  text-align: center;
+  margin-bottom: 3rem;
+}
+
+.header .section-sub {
+  margin: 0.5rem auto 0;
+  max-width: 460px;
+  text-align: center;
+}
+
+/* ─── Grid ─── */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+}
+
+/* ─── Card ─── */
+.card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+}
+
+.featured {
+  background: rgba(124, 58, 237, 0.08);
+  border: 1.5px solid var(--purple-border);
+}
+
+.featured:hover {
+  border-color: var(--purple-light);
+}
+
+/* ─── Badge popular ─── */
+.popularBadge {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+  background: var(--purple);
+  color: var(--white);
+  font-size: 0.63rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 0.22rem 0.65rem;
+  border-radius: 100px;
+  text-transform: uppercase;
+}
+
+/* ─── Nombre y descripción ─── */
+.planName {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+}
+
+.planDesc {
+  font-size: 0.8rem;
+  color: var(--gray);
+  line-height: 1.5;
+  margin-bottom: 1.4rem;
+}
+
+/* ─── Precio ─── */
+.priceBlock {
+  margin-bottom: 1.5rem;
+}
+
+.priceFrom {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--gray);
+  margin-bottom: 0.15rem;
+}
+
+.priceVal {
+  font-family: var(--font-display);
+  font-size: 2.4rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--white);
+}
+
+.featured .priceVal {
+  color: var(--purple-light);
+}
+
+.priceCur {
+  font-size: 1rem;
+  font-weight: 500;
+  vertical-align: top;
+  margin-top: 0.35rem;
+  display: inline-block;
+  color: var(--gray);
+}
+
+.priceNote {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--gray);
+  margin-top: 0.3rem;
+}
+
+/* ─── Features ─── */
+.features {
+  list-style: none;
+  flex: 1;
+  margin-bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.feat {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  font-size: 0.82rem;
+}
+
+.on  { color: var(--white); }
+.off { color: var(--gray); opacity: 0.4; text-decoration: line-through; }
+
+.check {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.checkY {
+  background: var(--purple-bg);
+  border: 1px solid var(--purple-border);
+}
+
+.checkN {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+}
+
+.check svg {
+  width: 9px;
+  height: 9px;
+}
+
+/* ─── Divider ─── */
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 1.1rem 0;
+}
+
+/* ─── Botón ─── */
+.planBtn {
+  width: 100%;
+  padding: 0.75rem;
+  border-radius: 9px;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  display: block;
+  text-align: center;
+  transition: all 0.2s;
+  border: none;
+  cursor: pointer;
+}
+
+.outline {
+  background: transparent;
+  color: var(--white);
+  border: 1px solid var(--border);
+}
+
+.outline:hover {
+  border-color: var(--purple-light);
+  color: var(--purple-light);
+}
+
+.solid {
+  background: var(--purple);
+  color: var(--white);
+}
+
+.solid:hover {
+  background: var(--purple2);
+}
+
+/* ─── Nota inferior ─── */
+.note {
+  text-align: center;
+  margin-top: 2rem;
+  font-size: 0.8rem;
+  color: var(--gray);
+}
+
+.note a {
+  color: var(--purple-light);
+  text-decoration: none;
+}
+
+.note a:hover {
+  text-decoration: underline;
+}
+
+/* ─── Responsive ─── */
+@media (max-width: 900px) {
+  .section {
+    padding: 3rem 1rem;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
