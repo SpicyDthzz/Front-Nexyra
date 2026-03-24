@@ -17,7 +17,7 @@ const Garantias = () => {
           <ul style={{ display: 'grid', gap: '1.5rem', listStyle: 'none' }}>
             <li style={{ padding: '1.5rem', background: 'var(--dark2)', borderRadius: 'var(--radius-md)', borderLeft: '4px solid var(--purple)' }}>
               <h4 style={{ color: 'var(--white)', marginBottom: '0.5rem' }}>Servicios Técnicos</h4>
-              <p>Garantía de 30 días en software (formateo e instalaciones) y 90 días en intervenciones físicas menores.</p>
+              <p>Garantía de 30 días (formateo e instalaciones) y 90 días en intervenciones físicas menores.</p>
             </li>
             <li style={{ padding: '1.5rem', background: 'var(--dark2)', borderRadius: 'var(--radius-md)', borderLeft: '4px solid var(--purple)' }}>
               <h4 style={{ color: 'var(--white)', marginBottom: '0.5rem' }}>Hardware Ensamblado</h4>

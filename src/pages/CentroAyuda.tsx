@@ -7,7 +7,7 @@ const CentroAyuda = () => {
   const faqs = [
     {
       categoria: "Pedidos",
-      pregunta: "¿Cómo realizo una compra?",
+      pregunta: "¿Cómo se realizo una compra?",
       respuesta: "Selecciona tus productos en la Tienda, añádelos al carrito y sigue los pasos de pago. Recibirás un correo de confirmación de SpicyTechzz inmediatamente."
     },
     {

@@ -13,7 +13,7 @@ const Terminos = () => {
         <div style={{ marginTop: '2.5rem', color: 'var(--gray)', lineHeight: '1.8' }}>
           <section style={{ marginBottom: '2rem' }}>
             <h3 style={{ color: 'var(--white)', marginBottom: '1rem', fontFamily: 'var(--font-display)' }}>1. Servicios y Diagnósticos</h3>
-            <p>El diagnóstico inicial es gratuito. Una vez aceptado el presupuesto, el cliente se compromete al pago total del servicio al momento de la entrega del equipo.</p>
+            <p>El diagnóstico inicial es gratuito. Una vez aceptado el presupuesto el cliente se compromete al pago total del servicio al momento de la entrega del equipo.</p>
           </section>
           <section style={{ marginBottom: '2rem' }}>
             <h3 style={{ color: 'var(--white)', marginBottom: '1rem', fontFamily: 'var(--font-display)' }}>2. Garantía de Software</h3>

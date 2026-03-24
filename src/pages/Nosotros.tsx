@@ -12,7 +12,7 @@ const Nosotros = () => {
         <h1 className="section-title">Sobre SpicyTechzz</h1>
         <div style={{ marginTop: '2.5rem', display: 'grid', gap: '2rem', color: 'var(--gray)' }}>
           <p>
-            Fundado por <strong>SpicyDthz</strong>, nuestro proyecto nació con la visión de profesionalizar el soporte técnico de hardware en Chile. Nos especializamos en servicios integrales, desde el <strong>formateo de PC</strong> hasta el <strong>ensamblado de estaciones de trabajo</strong> de alto rendimiento.
+            Fundado por <strong>Cristóbal Henríquez, unknown</strong>, nuestro proyecto nació con la visión de profesionalizar el soporte técnico de hardware en Chile. Nos especializamos en servicios integrales, desde el <strong>formateo de PC</strong> hasta el <strong>ensamblado de estaciones de trabajo</strong> de alto rendimiento.
           </p>
           <div style={{ background: 'var(--dark2)', padding: '2.5rem', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border)' }}>
             <h3 style={{ color: 'var(--white)', marginBottom: '1.2rem', fontFamily: 'var(--font-display)', fontSize: '1.5rem' }}>Misión y Visión</h3>

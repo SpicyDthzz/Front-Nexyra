@@ -14,7 +14,7 @@ const EstadoEnvio = () => {
         <p className="section-tag">Seguimiento</p>
         <h1 className="section-title">Estado de tu Envío</h1>
         <p className="section-sub" style={{ marginBottom: '3rem' }}>
-          Ingresa el número de seguimiento que enviamos a tu correo para conocer la ubicación de tu equipo o producto.
+          Ingrese el número de seguimiento que enviamos a tu correo para conocer la ubicación de tu equipo o producto.
         </p>
 
         <div style={{ 

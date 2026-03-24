@@ -19,7 +19,7 @@ const PrivacidadTerminos = () => {
           <h2 className="section-title" style={{ color: 'var(--white)' }}>Términos y Condiciones</h2>
           <ul style={{ marginTop: '1.5rem', display: 'grid', gap: '1rem', paddingLeft: '20px' }}>
             <li>Los precios referenciales están expresados en CLP.</li>
-            <li>El diagnóstico previo es siempre sin costo para asegurar transparencia total.</li>
+            <li>El diagnóstico previo es siempre sin costo para asegurar transparencia.</li>
             <li>El soporte post-entrega de 7 días está incluido en el Plan Premium de armado.</li>
           </ul>
         </section>
