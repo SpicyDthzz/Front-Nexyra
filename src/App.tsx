@@ -22,6 +22,16 @@ import Tienda from './pages/Tienda'
 import Perfil from './pages/Perfil'
 import Pago from './pages/Pago'
 
+import Nosotros from './pages/Nosotros'
+import Blog from './pages/Blog'
+import CentroAyuda from './pages/CentroAyuda'
+import EstadoEnvio from './pages/EstadoEnvio'
+import Garantias from './pages/Garantias'
+import PrivacidadTerminos from './pages/PrivacidadTerminos'
+
+import Privacidad from './pages/Privacidad'
+import Terminos from './pages/Terminos'
+
 function LandingPage() {
   return (
     <>
@@ -48,6 +58,23 @@ function App() {
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/tienda" element={<Tienda />} />
+
+        //Terminos legales
+        <Route path="/privacidad" element={<Privacidad />} />
+        <Route path="/terminos" element={<Terminos />} />
+        
+        {/* Rutas de Empresa */}
+        <Route path="/nosotros" element={<Nosotros />} />
+        <Route path="/blog" element={<Blog />} />
+
+        {/* Rutas de Soporte */}
+        <Route path="/centro-ayuda" element={<CentroAyuda />} />
+        <Route path="/estado-envio" element={<EstadoEnvio />} />
+        <Route path="/garantias" element={<Garantias />} />
+        
+        {/* Rutas Legales */}
+        <Route path="/legal" element={<PrivacidadTerminos />} />
+
         <Route
           path="/login"
           element={isAuthenticated ? <Navigate to="/" replace /> : <Login />}

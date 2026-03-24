@@ -5,10 +5,11 @@ import { usePageTransition } from '../lib/usePageTransition'
 import styles from '../styles/Navbar.module.css'
 
 const navLinks = [
-  { label: 'Servicios', href: '#services', isRoute: false },
-  { label: 'Planes',    href: '#pricing',  isRoute: false },
+  { label: 'Servicios', href: '/#services', isRoute: false },
+  { label: 'Planes',    href: '/#pricing',  isRoute: false },
   { label: 'Tienda',    href: '/tienda',   isRoute: true  },
-  { label: 'Nosotros',  href: '#',         isRoute: false },
+  { label: 'Nosotros',  href: '/nosotros', isRoute: true },
+  { label: 'Blog',      href: '/blog',     isRoute: true},
 ]
 
 function Navbar() {

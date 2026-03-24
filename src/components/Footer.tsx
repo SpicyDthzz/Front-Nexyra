@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import styles from '../styles/Footer.module.css'
 
 const footerLinks = {
@@ -10,16 +11,16 @@ const footerLinks = {
     { label: 'Activaciones',         href: '#services' },
   ],
   Empresa: [
-    { label: 'Nosotros', href: '#'       },
-    { label: 'Planes',   href: '#pricing'},
-    { label: 'Tienda',   href: '#'       },
-    { label: 'Blog',     href: '#'       },
+    { label: 'Nosotros', href: '/nosotros' },
+    { label: 'Planes',   href: '/#pricing' },
+    { label: 'Tienda',   href: '/tienda'   },
+    { label: 'Blog',     href: '/blog'     },
   ],
   Soporte: [
-    { label: 'Centro de ayuda',   href: '#' },
-    { label: 'Estado del pedido', href: '#' },
-    { label: 'Garantías',         href: '#' },
-    { label: 'Contacto',          href: '#contact' },
+    { label: 'Centro de ayuda',   href: '/centro-ayuda' },
+    { label: 'Estado del pedido', href: '/estado-envio' },
+    { label: 'Garantías',         href: '/garantias'    },
+    { label: 'Contacto',          href: '/#contact'     },
   ],
 }
 
@@ -84,9 +85,9 @@ function Footer() {
           <p>© 2026 SpicyTechzz — Todos los derechos reservados</p>
           <p>Santiago, Chile</p>
           <p>
-            <a href="#" className={styles.bottomLink}>Privacidad</a>
+            <Link to="/privacidad" className={styles.bottomLink}>Privacidad</Link>
             {' · '}
-            <a href="#" className={styles.bottomLink}>Términos</a>
+            <Link to="/terminos" className={styles.bottomLink}>Términos</Link>
           </p>
         </div>
       </div>
