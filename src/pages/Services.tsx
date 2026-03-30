@@ -3,7 +3,7 @@ import styles from '../styles/Services.module.css'
 const services = [
   {
     title: 'Formateo e instalación de S.O',
-    desc: 'Instalación de Windows 10 u 11 optimizado, listo para su uso.',
+    desc: 'Instalación de Windows 10 u 11, listo para su uso.',
     tag: 'Más solicitado',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
