@@ -13,21 +13,21 @@ const Privacidad = () => {
         <div style={{ marginTop: '2.5rem', color: 'var(--gray)', lineHeight: '1.8' }}>
           <section style={{ marginBottom: '2rem' }}>
             <h3 style={{ color: 'var(--white)', marginBottom: '1rem', fontFamily: 'var(--font-display)' }}>1. Recolección de Información</h3>
-            <p>En SpicyTechzz, recolectamos datos personales como nombre, correo electrónico y dirección de domicilio únicamente para la prestación de servicios técnicos y entrega de productos adquiridos por nuestra tienda.</p>
+            <p>En SpicyTechzz, recopilamos datos personales como nombre, correo electrónico y dirección de domicilio únicamente con el fin de prestar nuestros servicios técnicos y gestionar la entrega de productos adquiridos a través de nuestra tienda.</p>
           </section>
           <section style={{ marginBottom: '2rem' }}>
             <h3 style={{ color: 'var(--white)', marginBottom: '1rem', fontFamily: 'var(--font-display)' }}>2. Uso de los Datos</h3>
-            <p>Tu información se utiliza exclusivamente para:
+            <p>La información proporcionada será utilizada exclusivamente para:
               <ul style={{ paddingLeft: '20px', marginTop: '0.5rem' }}>
-                <li>Coordinar visitas técnicas en Santiago.</li>
-                <li>Enviar actualizaciones sobre el estado de tu pedido.</li>
-                <li>Garantizar el soporte post-venta.</li>
+                <li>Coordinar servicios y visitas técnicas dentro de Santiago.</li>
+                <li>Informar sobre el estado de servicios o pedidos.</li>
+                <li>Brindar soporte postventa y atención al cliente.</li>
               </ul>
             </p>
           </section>
           <section>
             <h3 style={{ color: 'var(--white)', marginBottom: '1rem', fontFamily: 'var(--font-display)' }}>3. Seguridad</h3>
-            <p>Implementamos medidas de seguridad digitales para asegurar que tus datos no sean filtrados ni utilizados por terceros sin tu consentimiento expreso.</p>
+            <p>Adoptamos medidas de seguridad técnicas y organizativas para proteger los datos personales, evitando su acceso, uso o divulgación no autorizada por parte de terceros.</p>
           </section>
         </div>
       </main>

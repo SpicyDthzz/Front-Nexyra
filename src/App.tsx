@@ -3,7 +3,6 @@ import { useAuthStore } from './lib/authStore'
 import ProtectedRoute from './components/ProtectedRoute'
 import PageLoader from './components/PageLoader'
 
-import Topbar from './components/Topbar'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 
@@ -21,9 +20,9 @@ import MisPedidos from './pages/MisPedidos'
 import Tienda from './pages/Tienda'
 import Perfil from './pages/Perfil'
 import Pago from './pages/Pago'
+import RecuperarPassword from './pages/RecuperarPassword'
 
 import Nosotros from './pages/Nosotros'
-import Blog from './pages/Blog'
 import CentroAyuda from './pages/CentroAyuda'
 import EstadoEnvio from './pages/EstadoEnvio'
 import Garantias from './pages/Garantias'
@@ -32,10 +31,10 @@ import PrivacidadTerminos from './pages/PrivacidadTerminos'
 import Privacidad from './pages/Privacidad'
 import Terminos from './pages/Terminos'
 
+// --- Vista de la página de inicio ---
 function LandingPage() {
   return (
     <>
-      <Topbar />
       <Navbar />
       <main>
         <Hero />
@@ -59,13 +58,13 @@ function App() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/tienda" element={<Tienda />} />
 
-        //Terminos legales
+        {/* Términos legales */}
         <Route path="/privacidad" element={<Privacidad />} />
         <Route path="/terminos" element={<Terminos />} />
         
         {/* Rutas de Empresa */}
         <Route path="/nosotros" element={<Nosotros />} />
-        <Route path="/blog" element={<Blog />} />
+        {/* Blog eliminado de las rutas */}
 
         {/* Rutas de Soporte */}
         <Route path="/centro-ayuda" element={<CentroAyuda />} />
@@ -75,6 +74,10 @@ function App() {
         {/* Rutas Legales */}
         <Route path="/legal" element={<PrivacidadTerminos />} />
 
+        {/* Recuperar contraseña */}
+        <Route path="/recuperar-password" element={<RecuperarPassword />} />
+
+        {/* Rutas de Autenticación */}
         <Route
           path="/login"
           element={isAuthenticated ? <Navigate to="/" replace /> : <Login />}
@@ -83,6 +86,8 @@ function App() {
           path="/register"
           element={isAuthenticated ? <Navigate to="/" replace /> : <Register />}
         />
+
+        {/* Rutas Protegidas */}
         <Route
           path="/admin"
           element={
@@ -123,6 +128,8 @@ function App() {
             </ProtectedRoute>
           }
         />
+
+        {/* Redirección por defecto */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

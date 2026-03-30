@@ -2,8 +2,8 @@ import styles from '../styles/Services.module.css'
 
 const services = [
   {
-    title: 'Formateo e instalación de SO',
-    desc: 'Windows 10 u 11 limpio, optimizado y listo para usar. Con o sin respaldo previo.',
+    title: 'Formateo e instalación de S.O',
+    desc: 'Instalación de Windows 10 u 11 optimizado, listo para su uso.',
     tag: 'Más solicitado',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
@@ -15,7 +15,7 @@ const services = [
   },
   {
     title: 'Mantenimiento preventivo',
-    desc: 'Limpieza interna, pasta térmica y diagnóstico completo.',
+    desc: 'Limpieza interna, cambio de pasta térmica y diagnóstico para asegurar un rendimiento óptimo.',
     tag: 'Recomendado',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
@@ -25,7 +25,7 @@ const services = [
   },
   {
     title: 'Ensamblado de PC',
-    desc: 'Armado desde cero con testing de componentes y gestión de cables.',
+    desc: 'Armado de equipos a medida, y gestión del cableado.',
     tag: 'Premium',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
@@ -38,7 +38,7 @@ const services = [
   },
   {
     title: 'Instalación de software',
-    desc: 'Ofimática, diseño, edición, gaming y más. Todo instalado y configurado.',
+    desc: 'Instalación y configuración de software de ofimática, diseño, gaming. Modificar luego',
     tag: 'Rápido',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
@@ -49,7 +49,7 @@ const services = [
   },
   {
     title: 'Drivers y actualizaciones',
-    desc: 'Controladores de video, audio y red para máximo rendimiento.',
+    desc: 'Instalación y actualización de controladores de video, audio y red.',
     tag: 'Esencial',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
@@ -60,7 +60,7 @@ const services = [
   },
   {
     title: 'Activaciones Windows y Office',
-    desc: 'Licencias originales de Microsoft para Windows y Office.',
+    desc: 'Licencias originales de Microsoft con instalación y activación de Windows y Office.',
     tag: 'Incluido',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
@@ -79,7 +79,7 @@ function Services() {
       <div className={styles.inner}>
         <div className={styles.header}>
           <div>
-            <p className="section-tag">Lo que ofrezco</p>
+            <p className="section-tag">Nuestros Servicios</p>
             <h2 className="section-title">Servicios técnicos</h2>
           </div>
           <a href="#contact" className={styles.seeAll}>Ver todos →</a>

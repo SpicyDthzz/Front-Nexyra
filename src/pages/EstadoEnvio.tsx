@@ -1,84 +1,193 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import Topbar from '../components/Topbar'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
+import { useAuthStore } from '../lib/authStore'
+import { getMisPedidos, type Pedido } from '../services/carritoService'
+import styles from '../styles/EstadoEnvio.module.css'
 
-const EstadoEnvio = () => {
+const PASOS = [
+  { estado: 'PENDIENTE',   label: 'Pendiente',   desc: 'Pedido recibido, en espera de procesamiento' },
+  { estado: 'CONFIRMADO',  label: 'Confirmado',  desc: 'Pago confirmado, preparando tu pedido'       },
+  { estado: 'EN_PROCESO',  label: 'En proceso',  desc: 'Tu pedido está siendo preparado en taller'   },
+  { estado: 'ENTREGADO',   label: 'Entregado',   desc: '¡Pedido entregado con éxito!'                },
+]
+
+function getPasoActual(estado: string): number {
+  const idx = PASOS.findIndex(p => p.estado === estado)
+  return idx === -1 ? 0 : idx
+}
+
+function EstadoEnvio() {
+  const { isAuthenticated, token } = useAuthStore()
   const [orderId, setOrderId] = useState('')
+  const [pedido, setPedido] = useState<Pedido | null>(null)
+  const [buscando, setBuscando] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const handleBuscar = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!token || !orderId.trim()) return
+
+    setBuscando(true)
+    setError(null)
+    setPedido(null)
+
+    try {
+      const pedidos = await getMisPedidos(token)
+      const encontrado = pedidos.find(p => p.id === Number(orderId.trim()))
+      if (encontrado) {
+        setPedido(encontrado)
+      } else {
+        setError(`No encontramos el pedido #${orderId} en tu cuenta.`)
+      }
+    } catch {
+      setError('Error al buscar el pedido. Intenta nuevamente.')
+    } finally {
+      setBuscando(false)
+    }
+  }
+
+  const formatPrecio = (p: number) => `$${p.toLocaleString('es-CL')}`
+  const formatFecha = (f: string) =>
+    new Date(f).toLocaleDateString('es-CL', { year: 'numeric', month: 'long', day: 'numeric' })
+
+  const pasoActual = pedido ? getPasoActual(pedido.estado) : -1
+  const cancelado = pedido?.estado === 'CANCELADO'
 
   return (
     <>
       <Topbar />
       <Navbar />
-      <main style={{ padding: '120px 20px', maxWidth: '800px', margin: '0 auto', minHeight: '80vh', textAlign: 'center' }}>
+      <main className={styles.main}>
         <p className="section-tag">Seguimiento</p>
-        <h1 className="section-title">Estado de tu Envío</h1>
-        <p className="section-sub" style={{ marginBottom: '3rem' }}>
-          Ingrese el número de seguimiento que enviamos a tu correo para conocer la ubicación de tu equipo o producto.
+        <h1 className="section-title">Estado de tu Pedido</h1>
+        <p className="section-sub" style={{ marginBottom: '2.5rem' }}>
+          Ingresa el número de tu pedido para ver su estado actual en tiempo real.
         </p>
 
-        <div style={{ 
-          background: 'var(--dark2)', 
-          padding: '3rem 2rem', 
-          borderRadius: 'var(--radius-xl)', 
-          border: '1px solid var(--purple-border)',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          gap: '1.5rem'
-        }}>
-          <input 
-            type="text" 
-            placeholder="Ej: ST-123456"
-            value={orderId}
-            onChange={(e) => setOrderId(e.target.value)}
-            style={{
-              width: '100%',
-              maxWidth: '400px',
-              padding: '1rem 1.5rem',
-              background: 'var(--dark3)',
-              border: '1px solid var(--border)',
-              borderRadius: 'var(--radius-md)',
-              color: 'var(--white)',
-              fontSize: '1rem',
-              outline: 'none',
-              textAlign: 'center'
-            }}
-          />
-          <button style={{
-            background: 'var(--purple)',
-            color: 'var(--white)',
-            padding: '1rem 2.5rem',
-            borderRadius: 'var(--radius-md)',
-            border: 'none',
-            fontWeight: '600',
-            fontSize: '1rem',
-            transition: '0.3s'
-          }}>
-            Rastrear Pedido
-          </button>
-          
-          {orderId && (
-            <p style={{ color: 'var(--purple-light)', fontSize: '0.85rem', marginTop: '1rem' }}>
-              Buscando información para el pedido {orderId}...
-            </p>
-          )}
-        </div>
+        {/* ─── No autenticado ─── */}
+        {!isAuthenticated ? (
+          <div className={styles.loginBox}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            <h3>Inicia sesión para rastrear tu pedido</h3>
+            <p>Necesitas una cuenta para ver el estado de tus pedidos.</p>
+            <Link to="/login" className={styles.loginBtn}>Iniciar sesión</Link>
+          </div>
+        ) : (
+          <>
+            {/* ─── Buscador ─── */}
+            <form onSubmit={handleBuscar} className={styles.searchBox}>
+              <input
+                type="number"
+                placeholder="Ej: 12"
+                value={orderId}
+                onChange={e => setOrderId(e.target.value)}
+                className={styles.input}
+                min="1"
+              />
+              <button type="submit" className={styles.searchBtn} disabled={buscando}>
+                {buscando ? 'Buscando...' : 'Rastrear pedido'}
+              </button>
+            </form>
 
-        <div style={{ marginTop: '4rem', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '2rem' }}>
-          <div>
-            <h4 style={{ color: 'var(--white)', fontFamily: 'var(--font-display)' }}>Paso 1</h4>
-            <p style={{ color: 'var(--gray)', fontSize: '0.8rem' }}>Procesando en taller</p>
-          </div>
-          <div>
-            <h4 style={{ color: 'var(--white)', fontFamily: 'var(--font-display)' }}>Paso 2</h4>
-            <p style={{ color: 'var(--gray)', fontSize: '0.8rem' }}>En ruta de entrega</p>
-          </div>
-          <div>
-            <h4 style={{ color: 'var(--white)', fontFamily: 'var(--font-display)' }}>Paso 3</h4>
-            <p style={{ color: 'var(--gray)', fontSize: '0.8rem' }}>Entregado con éxito</p>
-          </div>
-        </div>
+            {/* ─── Error ─── */}
+            {error && (
+              <div className={styles.errorBox}>
+                <p>{error}</p>
+                <Link to="/mis-pedidos" className={styles.linkSub}>
+                  Ver todos mis pedidos →
+                </Link>
+              </div>
+            )}
+
+            {/* ─── Resultado ─── */}
+            {pedido && (
+              <div className={styles.resultCard}>
+                {/* Header */}
+                <div className={styles.resultHeader}>
+                  <div>
+                    <h2 className={styles.resultTitle}>Pedido #{pedido.id}</h2>
+                    <p className={styles.resultFecha}>{formatFecha(pedido.fechaPedido)}</p>
+                  </div>
+                  <div className={styles.resultTotal}>
+                    <span className={styles.totalLabel}>Total</span>
+                    <span className={styles.totalVal}>{formatPrecio(pedido.total)}</span>
+                  </div>
+                </div>
+
+                {/* ─── Cancelado ─── */}
+                {cancelado ? (
+                  <div className={styles.cancelBox}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                      <circle cx="12" cy="12" r="10"/>
+                      <line x1="15" y1="9" x2="9" y2="15"/>
+                      <line x1="9" y1="9" x2="15" y2="15"/>
+                    </svg>
+                    <div>
+                      <p className={styles.cancelTitle}>Pedido cancelado</p>
+                      <p className={styles.cancelDesc}>Este pedido fue cancelado. Si tienes dudas, contáctanos por WhatsApp.</p>
+                    </div>
+                  </div>
+                ) : (
+                  /* ─── Timeline de pasos ─── */
+                  <div className={styles.timeline}>
+                    {PASOS.map((paso, idx) => {
+                      const activo = idx === pasoActual
+                      const completado = idx < pasoActual
+                      return (
+                        <div key={paso.estado} className={styles.timelineItem}>
+                          <div className={styles.timelineLeft}>
+                            <div className={`${styles.dot} ${completado ? styles.dotDone : activo ? styles.dotActive : styles.dotPending}`}>
+                              {completado ? (
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
+                                  <polyline points="20 6 9 17 4 12"/>
+                                </svg>
+                              ) : activo ? (
+                                <div className={styles.dotPulse} />
+                              ) : null}
+                            </div>
+                            {idx < PASOS.length - 1 && (
+                              <div className={`${styles.line} ${completado ? styles.lineDone : styles.linePending}`} />
+                            )}
+                          </div>
+                          <div className={styles.timelineContent}>
+                            <p className={`${styles.pasoLabel} ${activo ? styles.pasoLabelActive : completado ? styles.pasoLabelDone : styles.pasoLabelPending}`}>
+                              {paso.label}
+                            </p>
+                            {(activo || completado) && (
+                              <p className={styles.pasoDesc}>{paso.desc}</p>
+                            )}
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
+
+                {/* ─── Items del pedido ─── */}
+                <div className={styles.itemsSection}>
+                  <h3 className={styles.itemsTitle}>Productos</h3>
+                  {pedido.items.map(item => (
+                    <div key={item.productoId} className={styles.item}>
+                      <span className={styles.itemNombre}>{item.productoNombre}</span>
+                      <span className={styles.itemCant}>x{item.cantidad}</span>
+                      <span className={styles.itemSubtotal}>{formatPrecio(item.subtotal)}</span>
+                    </div>
+                  ))}
+                </div>
+
+                <Link to="/mis-pedidos" className={styles.linkSub}>
+                  ← Ver todos mis pedidos
+                </Link>
+              </div>
+            )}
+          </>
+        )}
       </main>
       <Footer />
     </>

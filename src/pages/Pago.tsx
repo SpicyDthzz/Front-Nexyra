@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../lib/authStore'
 import { getCarrito } from '../services/carritoService'
 import { procesarPago, type PagoResponse } from '../services/pagoService'
@@ -20,11 +20,13 @@ function Pago() {
   const { token, isAuthenticated } = useAuthStore()
 
   const [total, setTotal] = useState<number>(0)
-  const [totalItems, setTotalItems] = useState<number>(0)
+  const [comercio] = useState("SpicyTechzz")
   const [loading, setLoading] = useState(true)
+  const [simulandoRedireccion, setSimulandoRedireccion] = useState(true) // Estado para la pantalla de "Conectando"
   const [procesando, setProcesando] = useState(false)
   const [resultado, setResultado] = useState<PagoResponse | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [tipoPago, setTipoPago] = useState<'credito' | 'debito'>('credito')
 
   const [form, setForm] = useState({
     numeroTarjeta: '',
@@ -43,10 +45,14 @@ function Pago() {
           return
         }
         setTotal(data.total)
-        setTotalItems(data.totalItems)
+        
+        // Simulamos la redirección a WebPay por 2.5 segundos
+        setTimeout(() => {
+          setSimulandoRedireccion(false)
+        }, 2500)
       })
       .finally(() => setLoading(false))
-  }, [token])
+  }, [token, isAuthenticated, navigate])
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target
@@ -84,26 +90,42 @@ function Pago() {
 
   const formatPrecio = (p: number) => `$${p.toLocaleString('es-CL')}`
 
-  if (loading) return <div className={styles.loading}>Cargando...</div>
+  if (loading) return null
+
+  // ─── PANTALLA DE CARGA: SIMULACIÓN DE REDIRECCIÓN ───
+  if (simulandoRedireccion) {
+    return (
+      <div className={styles.redirectScreen}>
+        <div className={styles.redirectSpinner}></div>
+        <h2 className={styles.redirectTitle}>Conectando con WebPay Plus...</h2>
+        <p className={styles.redirectText}>Por favor, no cierres ni actualices esta ventana.</p>
+        <div className={styles.redirectLogos}>
+          <span>SpicyTechzz</span>
+          <span className={styles.redirectArrow}>→</span>
+          <span className={styles.tbkLogoText}>WebPay Plus</span>
+        </div>
+      </div>
+    )
+  }
 
   return (
-    <div className={styles.page}>
-      {/* ─── Header ─── */}
-      <header className={styles.header}>
-        <Link to="/" className={styles.logo}>
-          Spicy<span className={styles.accent}>Techzz</span>
-        </Link>
-        <div className={styles.steps}>
-          <span className={styles.stepDone}>1. Carrito</span>
-          <span className={styles.stepSep}>→</span>
-          <span className={styles.stepActive}>2. Pago</span>
-          <span className={styles.stepSep}>→</span>
-          <span className={styles.stepPending}>3. Confirmación</span>
+    <div className={styles.webpayPage}>
+      {/* ─── HEADER WEBPAY SIMULADO ─── */}
+      <header className={styles.webpayHeader}>
+        <div className={styles.headerContent}>
+          <div className={styles.tbkLogoWrapper}>
+             <span className={styles.tbkLogoText}>webpay</span>
+             <span className={styles.tbkPlus}>plus</span>
+          </div>
+          <button className={styles.btnAnular} onClick={() => navigate('/carrito')}>
+            Anular compra
+          </button>
         </div>
       </header>
 
-      <div className={styles.container}>
-        {/* ─── Resultado ─── */}
+      <div className={styles.webpayContainer}>
+        
+        {/* ─── RESULTADO DEL PAGO (Vuelve al estilo SpicyTechzz) ─── */}
         {resultado ? (
           <div className={styles.resultCard}>
             {resultado.estado === 'APROBADO' ? (
@@ -165,19 +187,53 @@ function Pago() {
           </div>
         ) : (
           <>
-            {/* ─── Formulario ─── */}
-            <div className={styles.formCard}>
-              <h2 className={styles.formTitle}>Datos de pago</h2>
-              <p className={styles.formDesc}>Ingresa los datos de tu tarjeta de crédito o débito</p>
+            {/* ─── RESUMEN DE COMPRA WEBPAY ─── */}
+            <div className={styles.compraInfo}>
+              <div className={styles.infoBox}>
+                <span className={styles.infoLabel}>Comercio:</span>
+                <span className={styles.infoValue}>{comercio}</span>
+              </div>
+              <div className={styles.infoBox}>
+                <span className={styles.infoLabel}>Monto a pagar:</span>
+                <span className={styles.infoMonto}>{formatPrecio(total)}</span>
+              </div>
+            </div>
 
-              {/* Tarjetas de prueba */}
+            {/* ─── FORMULARIO WEBPAY ─── */}
+            <div className={styles.tbkFormCard}>
+              <h2 className={styles.tbkFormTitle}>Selecciona tu medio de pago</h2>
+              
+              <div className={styles.medioPagoSelector}>
+                <div 
+                  className={`${styles.medioOption} ${tipoPago === 'credito' ? styles.medioActive : ''}`}
+                  onClick={() => setTipoPago('credito')}
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+                    <line x1="1" y1="10" x2="23" y2="10"/>
+                  </svg>
+                  Crédito
+                </div>
+                <div 
+                  className={`${styles.medioOption} ${tipoPago === 'debito' ? styles.medioActive : ''}`}
+                  onClick={() => setTipoPago('debito')}
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="2" y="5" width="20" height="14" rx="2"/>
+                    <line x1="2" y1="10" x2="22" y2="10"/>
+                  </svg>
+                  Redcompra / Débito
+                </div>
+              </div>
+
+              {/* Tarjetas de prueba (Solo visibles para ti como admin/dev) */}
               <div className={styles.testCards}>
-                <span className={styles.testLabel}>Tarjetas de prueba:</span>
+                <span className={styles.testLabel}>Entorno de simulación - Tarjetas:</span>
                 <code onClick={() => setForm(f => ({ ...f, numeroTarjeta: '4111 1111 1111 1111' }))} className={styles.testCard + ' ' + styles.testApproved}>
-                  4111 1111 1111 1111 ✓ Aprobada
+                  4111 1111 1111 1111 ✓
                 </code>
                 <code onClick={() => setForm(f => ({ ...f, numeroTarjeta: '4000 0000 0000 0002' }))} className={styles.testCard + ' ' + styles.testRejected}>
-                  4000 0000 0000 0002 ✗ Rechazada
+                  4000 0000 0000 0002 ✗
                 </code>
               </div>
 
@@ -185,38 +241,39 @@ function Pago() {
 
               <form onSubmit={handleSubmit} className={styles.form}>
                 <div className={styles.field}>
-                  <label>Número de tarjeta</label>
+                  <label>Número de Tarjeta</label>
                   <input
                     name="numeroTarjeta"
                     value={form.numeroTarjeta}
                     onChange={handleChange}
-                    placeholder="1234 5678 9012 3456"
-                    className={styles.input}
+                    placeholder="0000 0000 0000 0000"
+                    className={styles.tbkInput}
                     required
                   />
                 </div>
 
                 <div className={styles.field}>
-                  <label>Nombre del titular</label>
+                  <label>Nombre del Titular</label>
                   <input
                     name="titular"
                     value={form.titular}
                     onChange={handleChange}
-                    placeholder="Como aparece en la tarjeta"
-                    className={styles.input}
+                    placeholder="JUAN PEREZ"
+                    className={styles.tbkInput}
+                    style={{ textTransform: 'uppercase' }}
                     required
                   />
                 </div>
 
                 <div className={styles.row}>
                   <div className={styles.field}>
-                    <label>Fecha de vencimiento</label>
+                    <label>Vencimiento (MM/AA)</label>
                     <input
                       name="fechaVencimiento"
                       value={form.fechaVencimiento}
                       onChange={handleChange}
                       placeholder="MM/AA"
-                      className={styles.input}
+                      className={styles.tbkInput}
                       required
                     />
                   </div>
@@ -224,59 +281,32 @@ function Pago() {
                     <label>CVV</label>
                     <input
                       name="cvv"
+                      type="password"
                       value={form.cvv}
                       onChange={handleChange}
                       placeholder="123"
-                      className={styles.input}
+                      className={styles.tbkInput}
+                      maxLength={4}
                       required
                     />
                   </div>
                 </div>
 
-                <button
-                  type="submit"
-                  className={styles.btnPagar}
-                  disabled={procesando}
-                >
+                <button type="submit" className={styles.tbkBtnPagar} disabled={procesando}>
                   {procesando ? (
-                    <span className={styles.procesandoText}>Procesando pago...</span>
+                    <span className={styles.procesandoText}>
+                      <span className={styles.spinnerSmall}></span> Procesando...
+                    </span>
                   ) : (
-                    <>
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-                        <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
-                        <line x1="1" y1="10" x2="23" y2="10"/>
-                      </svg>
-                      Pagar {formatPrecio(total)}
-                    </>
+                    `Pagar ${formatPrecio(total)}`
                   )}
                 </button>
               </form>
-
-              <p className={styles.seguro}>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                </svg>
-                Pago seguro simulado · Entorno de pruebas
-              </p>
-            </div>
-
-            {/* ─── Resumen ─── */}
-            <div className={styles.resumen}>
-              <h3 className={styles.resumenTitle}>Resumen del pedido</h3>
-              <div className={styles.resumenRow}>
-                <span>{totalItems} producto{totalItems !== 1 ? 's' : ''}</span>
-                <span>{formatPrecio(total)}</span>
+              
+              <div className={styles.tbkFooterLogos}>
+                <span>Transacción segura de</span>
+                <span className={styles.tbkLogoTextSmall}>Transbank</span>
               </div>
-              <div className={styles.resumenRow}>
-                <span>Envío</span>
-                <span className={styles.gratis}>Gratis</span>
-              </div>
-              <div className={styles.resumenDivider} />
-              <div className={styles.resumenTotal}>
-                <span>Total a pagar</span>
-                <span>{formatPrecio(total)}</span>
-              </div>
-              <Link to="/carrito" className={styles.backLink}>← Volver al carrito</Link>
             </div>
           </>
         )}

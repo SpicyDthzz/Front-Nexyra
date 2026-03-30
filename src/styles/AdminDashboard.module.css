@@ -547,6 +547,12 @@
 .removeImgBtn:hover { opacity: 0.7; }
 
 /* ─── Pedidos ─── */
+.pedidosContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
 .pedidosList {
   display: flex;
   flex-direction: column;
@@ -753,6 +759,109 @@
 
 .modalTextarea:focus { border-color: var(--purple); }
 
+/* ─── Dashboard Charts (NUEVO) ─── */
+.chartsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+  margin-top: 1rem;
+}
+
+.chartCardFull {
+  grid-column: span 2;
+  background: var(--dark2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  height: 380px;
+  display: flex;
+  flex-direction: column;
+}
+
+.chartCardHalf {
+  background: var(--dark2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  height: 340px;
+  display: flex;
+  flex-direction: column;
+}
+
+.chartTitle {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  color: var(--white);
+  margin-bottom: 1.5rem;
+  font-weight: 600;
+}
+
+.chartContainerFull, .chartContainerHalf {
+  flex: 1;
+  width: 100%;
+  position: relative;
+}
+
+.emptyChart {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gray);
+  font-size: 0.9rem;
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--border);
+}
+
+/* ─── Paginación (NUEVO) ─── */
+.pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.5rem;
+  background: var(--dark2);
+  border-top: 1px solid var(--border);
+}
+
+.paginationPedidos {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.5rem;
+  background: var(--dark2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.pageBtn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--white);
+  border-radius: var(--radius-sm);
+  padding: 0.4rem 0.8rem;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.pageBtn:hover:not(:disabled) {
+  border-color: var(--purple-light);
+  color: var(--purple-light);
+}
+
+.pageBtn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.pageInfo {
+  font-size: 0.8rem;
+  color: var(--gray);
+}
+
 /* ─── Responsive ─── */
 @media (max-width: 900px) {
   .sidebar { display: none; }
@@ -762,4 +871,6 @@
   .modalGrid { grid-template-columns: 1fr; }
   .pedidoItem { grid-template-columns: 1fr auto; }
   .itemPrecio { display: none; }
+  .chartsGrid { grid-template-columns: 1fr; }
+  .chartCardFull { grid-column: span 1; }
 }

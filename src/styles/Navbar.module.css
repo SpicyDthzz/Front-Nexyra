@@ -300,3 +300,35 @@
   .navLinks { display: none; }
   .navbar { padding: 0.75rem 1rem; gap: 0.75rem; }
 }
+.navbar {
+  display: flex;
+  justify-content: space-between; /* Esto separa el logo de los links */
+  align-items: center;
+  padding: 1rem 2rem;
+  background: rgba(10, 10, 12, 0.8);
+  backdrop-filter: blur(10px);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.navRight {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+
+.navLinks {
+  display: flex;
+  gap: 1.5rem;
+  list-style: none;
+}
+
+.authActions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  padding-left: 1.5rem;
+}

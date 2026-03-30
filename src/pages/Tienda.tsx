@@ -1,47 +1,47 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../lib/authStore'
 import { getProductos, buscarProductos, type Producto } from '../services/productoService'
 import { agregarAlCarrito } from '../services/carritoService'
+import { getResenasPorProducto, crearResena, type ResenaResponse } from '../services/resenaService'
 import styles from '../styles/Tienda.module.css'
 
-function ProductoCard({ producto, onAgregar }: { producto: Producto; onAgregar: (id: number) => void }) {
-  const formatPrecio = (p: number) => `$${p.toLocaleString('es-CL')}`
-
+function Estrellas({ calificacion, interactiva = false, onChange = () => {} }: { calificacion: number, interactiva?: boolean, onChange?: (val: number) => void }) {
   return (
-    <div className={styles.card}>
+    <div className={styles.estrellasContenedor}>
+      {[1, 2, 3, 4, 5].map((star) => (
+        <svg
+          key={star}
+          viewBox="0 0 24 24"
+          fill={star <= calificacion ? "#fbbf24" : "none"}
+          stroke={star <= calificacion ? "#fbbf24" : "#6b7280"}
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={`${styles.estrella} ${interactiva ? styles.estrellaInteractiva : ''}`}
+          onClick={() => interactiva && onChange(star)}
+        >
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+        </svg>
+      ))}
+    </div>
+  )
+}
+
+function ProductoCard({ producto, onAgregar, onVerDetalle }: { producto: Producto; onAgregar: (id: number) => void; onVerDetalle: (p: Producto) => void }) {
+  const formatPrecio = (p: number) => `$${p.toLocaleString('es-CL')}`
+  return (
+    <div className={styles.card} onClick={() => onVerDetalle(producto)}>
       <div className={styles.cardImg}>
-        {producto.imagen ? (
-          <img src={producto.imagen} alt={producto.nombre} />
-        ) : (
-          <div className={styles.imgPlaceholder}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="3" width="18" height="18" rx="2"/>
-              <circle cx="8.5" cy="8.5" r="1.5"/>
-              <polyline points="21 15 16 10 5 21"/>
-            </svg>
-          </div>
-        )}
-        {producto.stock <= 3 && producto.stock > 0 && (
-          <span className={styles.badgePocas}>¡Últimas {producto.stock}!</span>
-        )}
-        {producto.stock === 0 && (
-          <span className={styles.badgeSinStock}>Sin stock</span>
-        )}
+        {producto.imagen ? <img src={producto.imagen} alt={producto.nombre} /> : <div className={styles.imgPlaceholder}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>}
+        {producto.stock <= 3 && producto.stock > 0 && <span className={styles.badgePocas}>¡Últimas {producto.stock}!</span>}
+        {producto.stock === 0 && <span className={styles.badgeSinStock}>Sin stock</span>}
       </div>
       <div className={styles.cardBody}>
-        {producto.categoria && (
-          <span className={styles.categoria}>{producto.categoria}</span>
-        )}
         <h3 className={styles.cardNombre}>{producto.nombre}</h3>
-        <p className={styles.cardDesc}>{producto.descripcion}</p>
         <div className={styles.cardFooter}>
           <span className={styles.precio}>{formatPrecio(producto.precio)}</span>
-          <button
-            className={styles.addBtn}
-            onClick={() => onAgregar(producto.id)}
-            disabled={producto.stock === 0}
-          >
+          <button className={styles.addBtn} onClick={(e) => { e.stopPropagation(); onAgregar(producto.id); }} disabled={producto.stock === 0}>
             {producto.stock === 0 ? 'Sin stock' : '+ Agregar'}
           </button>
         </div>
@@ -58,20 +58,42 @@ function Tienda() {
   const [loading, setLoading] = useState(true)
   const [busqueda, setBusqueda] = useState('')
   const [categoriaActiva, setCategoriaActiva] = useState('Todos')
+  
+  const [soloStock, setSoloStock] = useState(false)
+  const [precioMax, setPrecioMax] = useState<number>(0)
+  const [maxPosible, setMaxPosible] = useState<number>(0)
+
   const [feedback, setFeedback] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
+  const [productoSeleccionado, setProductoSeleccionado] = useState<Producto | null>(null)
+  const [resenas, setResenas] = useState<ResenaResponse[]>([])
+  const [loadingResenas, setLoadingResenas] = useState(false)
+  const [miCalificacion, setMiCalificacion] = useState(0)
+  const [miComentario, setMiComentario] = useState('')
+  const [enviandoResena, setEnviandoResena] = useState(false)
+
   useEffect(() => {
-    getProductos()
-      .then(setProductos)
-      .catch(() => setError('Error al cargar productos'))
-      .finally(() => setLoading(false))
+    fetchData()
   }, [])
 
-  // ─── Búsqueda ───
+  const fetchData = async () => {
+    try {
+      const data = await getProductos()
+      setProductos(data)
+      const max = Math.max(...data.map(p => p.precio), 0)
+      setMaxPosible(max)
+      setPrecioMax(max)
+    } catch (err) {
+      setError('Error al cargar productos')
+    } finally {
+      setLoading(false)
+    }
+  }
+
   useEffect(() => {
     if (busqueda.trim() === '') {
-      getProductos().then(setProductos)
+      fetchData()
       return
     }
     const timeout = setTimeout(() => {
@@ -80,162 +102,232 @@ function Tienda() {
     return () => clearTimeout(timeout)
   }, [busqueda])
 
-  // ─── Categorías únicas ───
-  const categorias = ['Todos', ...Array.from(new Set(productos.map(p => p.categoria).filter(Boolean)))]
+  const categoriasDisponibles = useMemo(() => {
+    const cats = productos.map(p => p.categoria?.trim()).filter(Boolean)
+    return ['Todos', ...Array.from(new Set(cats))]
+  }, [productos])
 
-  // ─── Filtro por categoría ───
-  const productosFiltrados = categoriaActiva === 'Todos'
-    ? productos
-    : productos.filter(p => p.categoria === categoriaActiva)
+  const productosFiltrados = useMemo(() => {
+    return productos.filter(p => {
+      const matchesCat = categoriaActiva === 'Todos' || p.categoria?.trim() === categoriaActiva
+      const matchesStock = soloStock ? p.stock > 0 : true
+      const matchesPrecio = p.precio <= precioMax
+      return matchesCat && matchesStock && matchesPrecio
+    })
+  }, [productos, categoriaActiva, soloStock, precioMax])
 
-  const featured = productosFiltrados[0]
-  const resto = productosFiltrados.slice(1)
+  const productosAgrupados = useMemo(() => {
+    if (categoriaActiva !== 'Todos' || busqueda !== '' || soloStock || (precioMax > 0 && precioMax < maxPosible)) return null
+    const grupos: Record<string, Producto[]> = {}
+    productos.forEach(p => {
+      const cat = p.categoria?.trim() || 'Otros'
+      if (!grupos[cat]) grupos[cat] = []
+      grupos[cat].push(p)
+    })
+    return grupos
+  }, [productos, categoriaActiva, busqueda, soloStock, precioMax, maxPosible])
+
+  const relacionados = useMemo(() => {
+    if (!productoSeleccionado) return []
+    return productos
+      .filter(p => p.categoria === productoSeleccionado.categoria && p.id !== productoSeleccionado.id)
+      .slice(0, 4)
+  }, [productoSeleccionado, productos])
 
   const handleAgregar = async (productoId: number) => {
-    if (!isAuthenticated) {
-      navigate('/login')
-      return
-    }
+    if (!isAuthenticated) return navigate('/login')
     if (!token) return
     try {
       await agregarAlCarrito(token, productoId, 1)
-      setFeedback('¡Producto agregado al carrito!')
+      setFeedback('¡Agregado al carrito!')
       setTimeout(() => setFeedback(null), 2500)
-    } catch (err: unknown) {
-      if (err instanceof Error) setError(err.message)
+    } catch (err: any) {
+      setError(err.message)
       setTimeout(() => setError(null), 3000)
     }
   }
 
+  const abrirDetalle = (p: Producto) => {
+    setProductoSeleccionado(p)
+    setLoadingResenas(true)
+    setMiCalificacion(0)
+    setMiComentario('')
+    getResenasPorProducto(p.id).then(setResenas).catch(() => setResenas([])).finally(() => setLoadingResenas(false))
+  }
+
+  const handleEnviarResena = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!isAuthenticated) return navigate('/login')
+    if (!token || !productoSeleccionado || miCalificacion === 0) return
+    setEnviandoResena(true)
+    try {
+      const nueva = await crearResena(token, { productoId: productoSeleccionado.id, calificacion: miCalificacion, comentario: miComentario })
+      setResenas([nueva, ...resenas])
+      setMiCalificacion(0); setMiComentario(''); setFeedback('¡Reseña enviada!')
+      setTimeout(() => setFeedback(null), 2500)
+    } catch (err: any) {
+      setError(err.message)
+      setTimeout(() => setError(null), 3000)
+    } finally {
+      setEnviandoResena(false)
+    }
+  }
+
   const formatPrecio = (p: number) => `$${p.toLocaleString('es-CL')}`
+  const promedioResenas = resenas.length > 0 ? (resenas.reduce((acc, r) => acc + r.calificacion, 0) / resenas.length).toFixed(1) : '0'
 
   return (
     <div className={styles.page}>
-      {/* ─── Navbar simple ─── */}
       <header className={styles.header}>
-        <Link to="/" className={styles.logo}>
-          Spicy<span className={styles.accent}>Techzz</span>
-        </Link>
+        <Link to="/" className={styles.logo}>Spicy<span className={styles.accent}>Techzz</span></Link>
         <div className={styles.searchBar}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-          </svg>
-          <input
-            type="text"
-            placeholder="Buscar productos..."
-            value={busqueda}
-            onChange={e => setBusqueda(e.target.value)}
-            className={styles.searchInput}
-          />
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" placeholder="¿Qué buscas hoy?" value={busqueda} onChange={e => setBusqueda(e.target.value)} className={styles.searchInput} />
         </div>
         <div className={styles.headerActions}>
-          <Link to="/" className={styles.headerLink}>Inicio</Link>
           <Link to="/carrito" className={styles.carritoBtn}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
-              <line x1="3" y1="6" x2="21" y2="6"/>
-              <path d="M16 10a4 4 0 0 1-8 0"/>
-            </svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
             Carrito
           </Link>
         </div>
       </header>
 
-      {/* ─── Feedback ─── */}
       {feedback && <div className={styles.feedback}>{feedback}</div>}
       {error && <div className={styles.errorMsg}>{error}</div>}
 
       <div className={styles.container}>
-        {/* ─── Título ─── */}
         <div className={styles.titleRow}>
           <div>
-            <p className={styles.sectionTag}>Tienda</p>
-            <h1 className={styles.title}>Componentes y equipos</h1>
+            <p className={styles.sectionTag}>Tienda Oficial</p>
+            <h1 className={styles.title}>Nuestros Componentes</h1>
           </div>
         </div>
 
-        {/* ─── Filtros de categoría ─── */}
-        <div className={styles.categorias}>
-          {categorias.map(cat => (
-            <button
-              key={cat}
-              className={`${styles.catBtn} ${categoriaActiva === cat ? styles.catActivo : ''}`}
-              onClick={() => setCategoriaActiva(cat)}
-            >
-              {cat}
-            </button>
-          ))}
+        <div className={styles.filtrosBar}>
+          <div className={styles.categorias}>
+            {categoriasDisponibles.map(cat => (
+              <button key={cat} className={`${styles.catBtn} ${categoriaActiva === cat ? styles.catActivo : ''}`} onClick={() => setCategoriaActiva(cat)}>
+                {cat}
+              </button>
+            ))}
+          </div>
+          
+          <div className={styles.filtrosExtras}>
+            <label className={styles.toggleStock}>
+              <input type="checkbox" checked={soloStock} onChange={e => setSoloStock(e.target.checked)} />
+              <span>Solo en stock</span>
+            </label>
+            <div className={styles.precioFiltro}>
+              <span>Precio máx: {formatPrecio(precioMax)}</span>
+              <input type="range" min="0" max={maxPosible} step="10000" value={precioMax} onChange={e => setPrecioMax(Number(e.target.value))} className={styles.rangeInput} />
+            </div>
+          </div>
         </div>
 
         {loading ? (
-          <div className={styles.loading}>Cargando productos...</div>
-        ) : productosFiltrados.length === 0 ? (
-          <div className={styles.empty}>
-            <p>No se encontraron productos</p>
-          </div>
+          <div className={styles.loading}>Cargando catálogo...</div>
         ) : (
           <>
-            {/* ─── Producto destacado ─── */}
-            {featured && (
-              <div className={styles.featured}>
-                <div className={styles.featuredImg}>
-                  {featured.imagen ? (
-                    <img src={featured.imagen} alt={featured.nombre} />
-                  ) : (
-                    <div className={styles.featuredImgPlaceholder}>
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1} strokeLinecap="round" strokeLinejoin="round">
-                        <rect x="3" y="3" width="18" height="18" rx="2"/>
-                        <circle cx="8.5" cy="8.5" r="1.5"/>
-                        <polyline points="21 15 16 10 5 21"/>
-                      </svg>
-                    </div>
-                  )}
-                </div>
-                <div className={styles.featuredInfo}>
-                  <span className={styles.featuredTag}>Destacado</span>
-                  {featured.categoria && (
-                    <span className={styles.categoria}>{featured.categoria}</span>
-                  )}
-                  <h2 className={styles.featuredNombre}>{featured.nombre}</h2>
-                  <p className={styles.featuredDesc}>{featured.descripcion}</p>
-                  <div className={styles.featuredStock}>
-                    {featured.stock > 0
-                      ? <span className={styles.enStock}>{featured.stock} disponibles</span>
-                      : <span className={styles.sinStock}>Sin stock</span>
-                    }
+            {productosAgrupados ? (
+              Object.entries(productosAgrupados).map(([cat, items]) => (
+                <div key={cat} className={styles.categoriaSeccion}>
+                  <h2 className={styles.gridTitle}>{cat}</h2>
+                  <div className={styles.grid}>
+                    {items.map(p => <ProductoCard key={p.id} producto={p} onAgregar={handleAgregar} onVerDetalle={abrirDetalle} />)}
                   </div>
-                  <div className={styles.featuredFooter}>
-                    <span className={styles.featuredPrecio}>{formatPrecio(featured.precio)}</span>
-                    <button
-                      className={styles.featuredBtn}
-                      onClick={() => handleAgregar(featured.id)}
-                      disabled={featured.stock === 0}
+                </div>
+              ))
+            ) : (
+              <div className={styles.grid}>
+                {productosFiltrados.length > 0 ? (
+                   productosFiltrados.map(p => <ProductoCard key={p.id} producto={p} onAgregar={handleAgregar} onVerDetalle={abrirDetalle} />)
+                ) : (
+                  <div className={styles.noResults}>
+                    <p>No hay productos que coincidan con los filtros.</p>
+                    <button 
+                      className={styles.resetBtn}
+                      onClick={() => {
+                        setCategoriaActiva('Todos');
+                        setPrecioMax(maxPosible);
+                        setSoloStock(false);
+                        setBusqueda('');
+                      }}
                     >
-                      {featured.stock === 0 ? 'Sin stock' : 'Agregar al carrito'}
+                      Limpiar todos los filtros
                     </button>
                   </div>
-                </div>
+                )}
               </div>
-            )}
-
-            {/* ─── Grid de productos ─── */}
-            {resto.length > 0 && (
-              <>
-                <h2 className={styles.gridTitle}>Más productos</h2>
-                <div className={styles.grid}>
-                  {resto.map(producto => (
-                    <ProductoCard
-                      key={producto.id}
-                      producto={producto}
-                      onAgregar={handleAgregar}
-                    />
-                  ))}
-                </div>
-              </>
             )}
           </>
         )}
       </div>
+
+      {productoSeleccionado && (
+        <div className={styles.panelOverlay} onClick={() => setProductoSeleccionado(null)}>
+          <div className={styles.panel} onClick={e => e.stopPropagation()}>
+            <div className={styles.panelHeader}>
+              <h2 className={styles.panelTitle}>Detalle del producto</h2>
+              <button className={styles.closeBtn} onClick={() => setProductoSeleccionado(null)}>✕</button>
+            </div>
+            <div className={styles.panelContent}>
+              <div className={styles.panelImgBox}>
+                {productoSeleccionado.imagen ? <img src={productoSeleccionado.imagen} alt={productoSeleccionado.nombre} /> : <div className={styles.imgPlaceholder}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>}
+              </div>
+              <h3 className={styles.panelNombre}>{productoSeleccionado.nombre}</h3>
+              <p className={styles.panelPrecio}>{formatPrecio(productoSeleccionado.precio)}</p>
+              <p className={styles.panelDesc}>{productoSeleccionado.descripcion}</p>
+              <button className={styles.panelAddBtn} onClick={() => handleAgregar(productoSeleccionado.id)} disabled={productoSeleccionado.stock === 0}>
+                {productoSeleccionado.stock === 0 ? 'Sin stock' : 'Agregar al carrito'}
+              </button>
+
+              {relacionados.length > 0 && (
+                <div className={styles.relacionadosSection}>
+                  <h4 className={styles.relTitle}>También te puede interesar</h4>
+                  <div className={styles.relGrid}>
+                    {relacionados.map(rp => (
+                      <div key={rp.id} className={styles.relCard} onClick={() => abrirDetalle(rp)}>
+                        <img src={rp.imagen || ''} alt={rp.nombre} className={styles.relImg} />
+                        <p className={styles.relNombre}>{rp.nombre}</p>
+                        <p className={styles.relPrecio}>{formatPrecio(rp.precio)}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <hr className={styles.panelDivider} />
+              
+              <div className={styles.resenasSection}>
+                <div className={styles.resenasHeader}>
+                  <h3 className={styles.resenasTitle}>Opiniones</h3>
+                  <div className={styles.promedioBox}>
+                    <Estrellas calificacion={Math.round(Number(promedioResenas))} />
+                    <span className={styles.promedioText}>{promedioResenas} ({resenas.length})</span>
+                  </div>
+                </div>
+                <form className={styles.resenaForm} onSubmit={handleEnviarResena}>
+                  <Estrellas calificacion={miCalificacion} interactiva={true} onChange={setMiCalificacion} />
+                  <textarea className={styles.resenaTextarea} placeholder="¿Qué te pareció este componente?" value={miComentario} onChange={e => setMiComentario(e.target.value)} rows={3} required />
+                  <button type="submit" className={styles.enviarResenaBtn} disabled={enviandoResena}>Enviar opinión</button>
+                </form>
+                <div className={styles.resenasList}>
+                  {resenas.map(r => (
+                    <div key={r.id} className={styles.resenaItem}>
+                      <div className={styles.resenaHeaderItem}>
+                        <span className={styles.resenaUsuario}>{r.usuarioNombre}</span>
+                        <span className={styles.resenaFecha}>{new Date(r.fechaCreacion).toLocaleDateString('es-CL')}</span>
+                      </div>
+                      <Estrellas calificacion={r.calificacion} />
+                      <p className={styles.resenaComentario}>{r.comentario}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

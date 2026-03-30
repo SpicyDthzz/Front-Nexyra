@@ -14,7 +14,6 @@ const footerLinks = {
     { label: 'Nosotros', href: '/nosotros' },
     { label: 'Planes',   href: '/#pricing' },
     { label: 'Tienda',   href: '/tienda'   },
-    { label: 'Blog',     href: '/blog'     },
   ],
   Soporte: [
     { label: 'Centro de ayuda',   href: '/centro-ayuda' },

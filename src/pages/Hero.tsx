@@ -10,10 +10,10 @@ function Hero() {
 
       <div className={styles.heroContent}>
         {/* ─── Columna izquierda ─── */}
-        <div className={styles.heroLeft}>
+        <div className={`${styles.heroLeft} ${styles.fadeInUp}`}>
           <div className={styles.badge}>
             <span className={styles.dot} />
-            Soporte técnico activo
+            Soporte técnico
           </div>
 
           <h1 className={styles.title}>
@@ -23,7 +23,7 @@ function Hero() {
 
           <p className={styles.subtitle}>
             Formateos, mantenimientos, ensamblado de PC y más.
-            Trabajo profesional, rápido y con garantía incluida.
+            Rápido y con garantía incluida.
           </p>
 
           <div className={styles.actions}>
@@ -39,58 +39,44 @@ function Hero() {
           </div>
         </div>
 
-        {/* ─── Columna derecha — card destacada ─── */}
-        <div className={styles.heroVisual}>
-          <div className={styles.heroCard}>
-            <span className={styles.cardTag}>DESTACADO DEL MES</span>
-            <h2 className={styles.cardTitle}>Ensamblado</h2>
-            <p className={styles.cardSub}>PC gaming o workstation armada a medida</p>
+        {/* ─── Columna derecha ─── */}
+        <div className={`${styles.heroVisual} ${styles.fadeInRight}`}>
+          <div className={styles.glassContainer}>
+            <div className={styles.heroCard}>
+              <h2 className={styles.cardTitle}>Ensamblado</h2>
+              <p className={styles.cardSub}>MamaHuevooo!!</p>
 
-            {/* Ilustración SVG */}
-            <div className={styles.illustration}>
-              <div className={styles.pcGlow} />
-              <svg className={styles.pcSvg} viewBox="0 0 100 100" fill="none">
-                <rect x="10" y="15" width="60" height="50" rx="4" stroke="#a78bfa" strokeWidth="2.5" />
-                <rect x="15" y="20" width="50" height="40" rx="2" fill="rgba(124,58,237,0.08)" stroke="rgba(167,139,250,0.3)" strokeWidth="1" />
-                <rect x="20" y="25" width="18" height="14" rx="2" fill="rgba(124,58,237,0.15)" stroke="#a78bfa" strokeWidth="1" />
-                <rect x="42" y="25" width="18" height="6" rx="1" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.15)" strokeWidth="1" />
-                <rect x="42" y="34" width="18" height="5" rx="1" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.15)" strokeWidth="1" />
-                <rect x="20" y="43" width="40" height="6" rx="1" fill="rgba(124,58,237,0.1)" stroke="rgba(167,139,250,0.25)" strokeWidth="1" />
-                <rect x="20" y="52" width="40" height="4" rx="1" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)" strokeWidth="1" />
-                <rect x="70" y="30" width="18" height="30" rx="4" stroke="#a78bfa" strokeWidth="2" />
-                <rect x="73" y="34" width="12" height="4" rx="1" fill="rgba(124,58,237,0.2)" stroke="rgba(167,139,250,0.4)" strokeWidth="0.8" />
-                <rect x="73" y="40" width="12" height="4" rx="1" fill="rgba(124,58,237,0.2)" stroke="rgba(167,139,250,0.4)" strokeWidth="0.8" />
-                <rect x="73" y="46" width="12" height="4" rx="1" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.12)" strokeWidth="0.8" />
-                <line x1="30" y1="65" x2="30" y2="80" stroke="rgba(255,255,255,0.15)" strokeWidth="1.5" />
-                <line x1="50" y1="65" x2="50" y2="80" stroke="rgba(255,255,255,0.15)" strokeWidth="1.5" />
-                <rect x="20" y="80" width="60" height="6" rx="2" stroke="rgba(255,255,255,0.2)" strokeWidth="1.5" fill="rgba(255,255,255,0.03)" />
-                <circle cx="88" cy="38" r="2" fill="#a78bfa" opacity="0.9" />
-                <circle cx="88" cy="46" r="2" fill="#22c55e" opacity="0.8" />
-              </svg>
-            </div>
+              <div className={styles.illustration}>
+                <div className={styles.pcGlow} />
+                <svg className={styles.pcSvg} viewBox="0 0 100 100" fill="none">
+                  <rect x="15" y="20" width="55" height="60" rx="4" stroke="#a78bfa" strokeWidth="2.5" />
+                  <rect x="15" y="65" width="55" height="15" rx="2" fill="rgba(124,58,237,0.1)" stroke="rgba(167,139,250,0.3)" strokeWidth="1" />
+                  <rect x="22" y="45" width="42" height="12" rx="2" fill="rgba(124,58,237,0.2)" stroke="#a78bfa" strokeWidth="1.5" />
+                  <rect x="52" y="48" width="6" height="6" rx="1" fill="rgba(255,255,255,0.1)" />
+                  <circle cx="28" cy="35" r="5" stroke="rgba(167,139,250,0.4)" strokeWidth="1" />
+                  <circle cx="28" cy="35" r="2" fill="rgba(167,139,250,0.2)" />
+                  <line x1="60" y1="30" x2="60" y2="45" stroke="rgba(255,255,255,0.1)" strokeWidth="1" />
+                  <line x1="64" y1="30" x2="64" y2="45" stroke="rgba(255,255,255,0.1)" strokeWidth="1" />
+                  <circle cx="75" cy="40" r="1.5" fill="#a78bfa" opacity="0.9" />
+                  <circle cx="75" cy="45" r="1.5" fill="#22c55e" opacity="0.8" />
+                </svg>
+              </div>
 
-            {/* Estadísticas */}
-            <div className={styles.stats}>
-              {[
-                { value: '50+', label: 'Trabajos' },
-                { value: '24h',  label: 'Respuesta' },
-                { value: '100%', label: 'Garantía' },
-              ].map((stat) => (
-                <div key={stat.label} className={styles.stat}>
-                  <span className={styles.statVal}>{stat.value}</span>
-                  <span className={styles.statLabel}>{stat.label}</span>
-                </div>
-              ))}
+              <div className={styles.stats}>
+                {[
+                  { value: '50+', label: 'Trabajos' },
+                  { value: '12h', label: 'Respuesta' },
+                  { value: '100%', label: 'Garantía' },
+                ].map((stat) => (
+                  <div key={stat.label} className={styles.stat}>
+                    <span className={styles.statVal}>{stat.value}</span>
+                    <span className={styles.statLabel}>{stat.label}</span>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
-      </div>
-
-      {/* Banner de anuncio */}
-      <div className={styles.announcement}>
-        <strong>Diagnóstico GRATIS</strong> en tu primer servicio &nbsp;|&nbsp;
-        Respuesta en menos de <strong>24 horas</strong> &nbsp;|&nbsp;
-        Garantía en todos los trabajos
       </div>
     </section>
   )

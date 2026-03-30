@@ -98,6 +98,12 @@ function Login() {
           </button>
         </form>
 
+        <div style={{ textAlign: 'right', marginBottom: '1rem' }}>
+  <Link to="/recuperar-password" style={{ fontSize: '0.8rem', color: 'var(--purple-light)' }}>
+    ¿Olvidaste tu contraseña?
+  </Link>
+</div>
+
         <p className={styles.footer}>
           ¿No tienes cuenta?{' '}
           <Link to="/register" className={styles.link}>

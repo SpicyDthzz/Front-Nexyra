@@ -3,7 +3,7 @@ import styles from '../styles/WhyUs.module.css'
 const reasons = [
   {
     title: 'Garantía incluida',
-    desc: 'Todos los servicios tienen revisión posterior sin costo adicional.',
+    desc: 'Todos nuestros servicios incluyen emisión de boleta y garantía legal de 6 meses.',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
@@ -12,7 +12,7 @@ const reasons = [
   },
   {
     title: 'Respuesta rápida',
-    desc: 'Respondo en menos de 24 horas y coordino a tu horario.',
+    desc: 'Atendemos solicitudes en un plazo máximo de 12 horas hábiles, coordinando el servicio de acuerdo con su disponibilidad.',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
         <circle cx="12" cy="12" r="10" />
@@ -21,8 +21,8 @@ const reasons = [
     ),
   },
   {
-    title: 'Precio transparente',
-    desc: 'El diagnóstico es gratis. Sabes el valor antes de aprobar cualquier trabajo.',
+    title: 'Precios',
+    desc: 'Ofrecemos diagnóstico sin costo y tarifas claras desde el inicio, sin cargos adicionales.',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
         <line x1="12" y1="1" x2="12" y2="23" />
@@ -30,15 +30,17 @@ const reasons = [
       </svg>
     ),
   },
+
   {
-    title: 'Trabajo prolijo',
-    desc: 'Testing de cada componente antes de entregar tu equipo.',
+    title: 'Atención personalizada',
+    desc: 'Brindamos asesoría individual en cada servicio, adaptándonos a las necesidades específicas de cada cliente.',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
-      </svg>
-    ),
-  },
+      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+      <circle cx="12" cy="7" r="4" />
+    </svg>
+  ),
+},
 ]
 
 function WhyUs() {
@@ -48,10 +50,10 @@ function WhyUs() {
         <div className={styles.header}>
           <p className="section-tag">Por qué elegirnos</p>
           <h2 className="section-title">
-            Técnico de confianza<br />
+            Servicio técnico de confianza<br />
           </h2>
           <p className="section-sub">
-            Cada trabajo se realiza con cuidado, y sin cobros adicionales.
+            Garantizamos un servicio profesional, claro y sin cobros adicionales.
           </p>
         </div>
 

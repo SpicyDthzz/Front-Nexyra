@@ -15,8 +15,8 @@ interface Plan {
 
 const plans: Plan[] = [
   {
-    name: 'Básico',
-    desc: 'Ideal para soluciones rápidas de software sin tocar hardware.',
+    name: 'Básico, Modificar',
+    desc: 'Ideal para soluciones rápidas de software.',
     price: '20.000',
     featured: false,
     features: [
@@ -30,8 +30,8 @@ const plans: Plan[] = [
     ],
   },
   {
-    name: 'Estándar',
-    desc: 'El más elegido. Formateo completo más mantenimiento físico del equipo.',
+    name: 'Estándar, Modificar',
+    desc: 'Formateo completo más mantenimiento físico del equipo.',
     price: '35.000',
     featured: true,
     features: [
@@ -45,7 +45,7 @@ const plans: Plan[] = [
     ],
   },
   {
-    name: 'Premium',
+    name: 'Premium, Modificar',
     desc: 'Para quienes quieren una PC ensamblada a medida.',
     price: '50.000',
     featured: false,
@@ -90,8 +90,7 @@ function Pricing() {
           <p className="section-tag">Planes y precios</p>
           <h2 className="section-title">Elige tu plan</h2>
           <p className="section-sub">
-            Precios transparentes, sin sorpresas.
-            Diagnóstico previo siempre sin costo.
+            Servicios técnicos realizados con estándares profesionales, adaptados a las necesidades de cada equipo. Valores referenciales en CLP. Modificar luego
           </p>
         </div>
 

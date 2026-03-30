@@ -50,3 +50,18 @@ export async function login(data: LoginData): Promise<AuthResponse> {
 
   return res.json()
 }
+
+export const recuperarPassword = async (email: string) => {
+  const res = await fetch('http://localhost:8080/api/auth/recuperar-password', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email }),
+  });
+
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => null);
+    throw new Error(errorData?.message || 'No se pudo procesar la solicitud');
+  }
+
+  return res.json();
+};
