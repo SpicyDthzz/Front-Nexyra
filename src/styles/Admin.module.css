@@ -1,0 +1,59 @@
+.adminContainer {
+  padding: 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  color: white;
+}
+
+.adminTitle { font-size: 2rem; margin-bottom: 2rem; font-family: var(--font-display); }
+.accent { color: var(--purple-light); }
+
+.tableWrapper {
+  background: var(--dark2);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.adminTable {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.adminTable th {
+  background: rgba(255, 255, 255, 0.03);
+  padding: 1rem;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  color: var(--gray);
+}
+
+.adminTable td {
+  padding: 1rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+
+.statusBadge {
+  padding: 0.3rem 0.7rem;
+  border-radius: 100px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+/* Colores de los estados */
+.recibido { background: #3f3f46; color: #d4d4d8; }
+.diagnostico { background: #1e3a8a; color: #93c5fd; }
+.reparacion { background: #78350f; color: #fcd34d; }
+.listo { background: #064e3b; color: #6ee7b7; }
+.entregado { background: var(--purple); color: white; }
+
+.statusSelect {
+  background: var(--dark3);
+  color: white;
+  border: 1px solid var(--border);
+  padding: 0.3rem;
+  border-radius: 4px;
+  outline: none;
+}

@@ -47,12 +47,11 @@ function WhyUs() {
   return (
     <section className={styles.section} id="whyus">
       <div className={styles.inner}>
-        <div className={styles.header}>
-          <p className="section-tag">Por qué elegirnos</p>
-          <h2 className="section-title">
-            Servicio técnico de confianza<br />
-          </h2>
-          <p className="section-sub">
+        {/* Nuevo contenedor centrado */}
+        <div className={styles.sectionHeader}>
+          <p className={styles.sectionTag}>Por qué elegirnos</p>
+          <h2 className={styles.sectionTitle}>Servicio técnico de confianza</h2>
+          <p className={styles.sectionDesc}>
             Garantizamos un servicio profesional, claro y sin cobros adicionales.
           </p>
         </div>

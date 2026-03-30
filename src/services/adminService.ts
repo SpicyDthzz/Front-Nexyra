@@ -153,3 +153,21 @@ export async function updateEstadoPedido(
   if (!res.ok) throw new Error('Error al actualizar estado del pedido')
   return res.json()
 }
+
+export const actualizarEstadoPedido = async (token: string, id: number, nuevoEstado: string) => {
+  const res = await fetch(`http://localhost:8080/api/pedidos/${id}/estado`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}` // Importante para la seguridad @PreAuthorize
+    },
+    body: JSON.stringify({ estado: nuevoEstado }),
+  });
+
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => null);
+    throw new Error(errorData?.error || 'Error al actualizar el estado');
+  }
+
+  return res.json();
+};

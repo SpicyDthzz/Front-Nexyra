@@ -77,12 +77,13 @@ function Services() {
   return (
     <section className={styles.section} id="services">
       <div className={styles.inner}>
+        {/* Encabezado limpio y centrado */}
         <div className={styles.header}>
-          <div>
-            <p className="section-tag">Nuestros Servicios</p>
-            <h2 className="section-title">Servicios técnicos</h2>
-          </div>
-          <a href="#contact" className={styles.seeAll}>Ver todos →</a>
+          <p className={styles.sectionTag}>Nuestros Servicios</p>
+          <h2 className={styles.sectionTitle}>Servicios técnicos</h2>
+          <a href="#contact" className={styles.seeAll}>
+            Ver todos los servicios <span>→</span>
+          </a>
         </div>
 
         <div className={styles.grid}>
@@ -91,7 +92,8 @@ function Services() {
               <div className={styles.icon}>{service.icon}</div>
               <h3 className={styles.cardTitle}>{service.title}</h3>
               <p className={styles.cardDesc}>{service.desc}</p>
-              <span className={styles.tag}>{service.tag}</span>
+              {/* Usamos cardBadge para no chocar con el tag del header */}
+              <span className={styles.cardBadge}>{service.tag}</span>
             </div>
           ))}
         </div>

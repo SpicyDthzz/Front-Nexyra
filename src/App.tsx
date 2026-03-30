@@ -27,6 +27,7 @@ import CentroAyuda from './pages/CentroAyuda'
 import EstadoEnvio from './pages/EstadoEnvio'
 import Garantias from './pages/Garantias'
 import PrivacidadTerminos from './pages/PrivacidadTerminos'
+import AdminPedidos from './pages/AdminPedidos'
 
 import Privacidad from './pages/Privacidad'
 import Terminos from './pages/Terminos'
@@ -73,6 +74,8 @@ function App() {
         
         {/* Rutas Legales */}
         <Route path="/legal" element={<PrivacidadTerminos />} />
+
+        <Route path="/admin/pedidos" element={<AdminPedidos />} />
 
         {/* Recuperar contraseña */}
         <Route path="/recuperar-password" element={<RecuperarPassword />} />
