@@ -65,8 +65,8 @@ function Hero() {
               <div className={styles.stats}>
                 {[
                   { value: '50+', label: 'Trabajos' },
-                  { value: 'cambio', label: 'Respuesta' },
                   { value: '100%', label: 'Garantía' },
+                  
                 ].map((stat) => (
                   <div key={stat.label} className={styles.stat}>
                     <span className={styles.statVal}>{stat.value}</span>
