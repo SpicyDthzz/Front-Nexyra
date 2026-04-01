@@ -22,7 +22,7 @@ const reasons = [
   },
   {
     title: 'Precios',
-    desc: 'Ofrecemos diagnóstico sin costo y tarifas definidas desde el inicio. Ante la detección de fallas adicionales, el valor del servicio podrá ajustarse, previa comunicación al cliente.',
+    desc: 'Ofrecemos diagnóstico sin costo y una cotización inicial clara. En caso de detectarse fallas adicionales, el valor del servicio podrá ajustarse, previa comunicación y aprobación del cliente.',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
         <line x1="12" y1="1" x2="12" y2="23" />
@@ -52,7 +52,7 @@ function WhyUs() {
           <p className={styles.sectionTag}>Por qué elegirnos</p>
           <h2 className={styles.sectionTitle}>Servicio técnico de confianza</h2>
           <p className={styles.sectionDesc}>
-            Garantizamos un servicio profesional, claro y sin cobros adicionales.
+            Garantizamos un servicio profesional.
           </p>
         </div>
 
