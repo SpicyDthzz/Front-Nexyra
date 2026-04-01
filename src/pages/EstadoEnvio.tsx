@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import Topbar from '../components/Topbar'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import { useAuthStore } from '../lib/authStore'
@@ -58,7 +57,6 @@ function EstadoEnvio() {
 
   return (
     <>
-      <Topbar />
       <Navbar />
       <main className={styles.main}>
         <p className="section-tag">Seguimiento</p>

@@ -3,7 +3,7 @@ import styles from '../styles/Contact.module.css'
 const contactMethods = [
   {
     label: 'WhatsApp',
-    sub: 'Respondo en menos de 24h',
+    sub: 'Contacto a la brevedad posible',
     href: 'https://wa.me/56969030349',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
@@ -45,7 +45,7 @@ function Contact() {
           <p className={styles.sectionTag}>Contacto</p>
           <h2 className={styles.sectionTitle}>Hablemos</h2>
           <p className={styles.sectionDesc}>
-            Comentanos qué necesita tu equipo. Modificar luego
+          No dudes en contactarnos a través de nuestros medios disponibles.
           </p>
         </div>
 
@@ -66,8 +66,7 @@ function Contact() {
           <div className={styles.cta}>
             <h3 className={styles.ctaTitle}>¿Listo para agendar?</h3>
             <p className={styles.ctaDesc}>
-              Escríbeme por WhatsApp, cuéntame el problema de tu equipo
-              y coordinamos a tu horario. Modificar luego
+              O si prefieres, puedes contactarnos vía WhatsApp para mayor comodidad.
             </p>
             <a href="https://wa.me/56969030349" className={styles.waBtn}>
               <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" width="18" height="18">

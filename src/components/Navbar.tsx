@@ -40,7 +40,7 @@ function Navbar() {
         Spicy<span className={styles.accent}>Techzz</span>
       </Link>
 
-      {/* Barra de búsqueda eliminada 🗑️ */}
+      {/* Barra de búsqueda eliminada  */}
 
       <div className={styles.navRight}>
         <ul className={styles.navLinks}>

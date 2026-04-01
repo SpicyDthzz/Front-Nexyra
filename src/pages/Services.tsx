@@ -3,7 +3,7 @@ import styles from '../styles/Services.module.css'
 const services = [
   {
     title: 'Formateo e instalación de S.O',
-    desc: 'Instalación de Windows 10 u 11, listo para su uso.',
+    desc: 'Instalación y configuración de Sistema Operativo Windows 10 u 11.',
     tag: 'Más solicitado',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
@@ -15,7 +15,7 @@ const services = [
   },
   {
     title: 'Mantenimiento preventivo',
-    desc: 'Limpieza interna, cambio de pasta térmica y diagnóstico para asegurar un rendimiento óptimo.',
+    desc: 'Limpieza interna de equipo, incluyendo cambio de pasta disipadora o térmica. Adicionalmente, se realiza una revisión minuciosa de software malicioso que pueda estar afectando el correcto funcionamiento de su equipo.',
     tag: 'Recomendado',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
@@ -25,7 +25,7 @@ const services = [
   },
   {
     title: 'Ensamblado de PC',
-    desc: 'Armado de equipos a medida, y gestión del cableado.',
+    desc: 'Armamos equipos según tus necesidades, ya sea para uso cotidiano de oficina, uso escolar, o con excelente rendimiento para el gaming actual',
     tag: 'Premium',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
@@ -38,7 +38,7 @@ const services = [
   },
   {
     title: 'Instalación de software',
-    desc: 'Instalación y configuración de software de ofimática, diseño, gaming. Modificar luego',
+    desc: 'Realizamos instalación y activación de cualquier software que necesites, ya sea MS Office, Autocad, Adobe Photoshop, Adobe Ilustrator entre otros. No dudes en enviarnos tu solicitud y responderemos a la brevedad posible. ',
     tag: 'Rápido',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
@@ -49,7 +49,7 @@ const services = [
   },
   {
     title: 'Drivers y actualizaciones',
-    desc: 'Instalación y actualización de controladores de video, audio y red.',
+    desc: 'Actualizamos sus controladores a los más recientes para evitar funcionamientos erráticos en su dispositivo, ya sea controladores de audio, video, red, BIOS, etc.',
     tag: 'Esencial',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
@@ -60,7 +60,7 @@ const services = [
   },
   {
     title: 'Activaciones Windows y Office',
-    desc: 'Licencias originales de Microsoft con instalación y activación de Windows y Office.',
+    desc: 'Contamos con licencias originales de Windows y Office para una correcta activación.',
     tag: 'Incluido',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">

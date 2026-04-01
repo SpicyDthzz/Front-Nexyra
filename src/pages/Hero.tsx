@@ -23,7 +23,7 @@ function Hero() {
 
           <p className={styles.subtitle}>
             Formateos, mantenimientos, ensamblado de PC y más.
-            Rápido y con garantía incluida.
+            Y con garantía incluida.
           </p>
 
           <div className={styles.actions}>
@@ -44,7 +44,7 @@ function Hero() {
           <div className={styles.glassContainer}>
             <div className={styles.heroCard}>
               <h2 className={styles.cardTitle}>Ensamblado</h2>
-              <p className={styles.cardSub}>MamaHuevooo!!</p>
+              <p className={styles.cardSub}>Armamos equipos según tus necesidades.</p>
 
               <div className={styles.illustration}>
                 <div className={styles.pcGlow} />
@@ -65,7 +65,7 @@ function Hero() {
               <div className={styles.stats}>
                 {[
                   { value: '50+', label: 'Trabajos' },
-                  { value: '12h', label: 'Respuesta' },
+                  { value: 'cambio', label: 'Respuesta' },
                   { value: '100%', label: 'Garantía' },
                 ].map((stat) => (
                   <div key={stat.label} className={styles.stat}>

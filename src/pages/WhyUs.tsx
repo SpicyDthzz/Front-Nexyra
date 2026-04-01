@@ -11,8 +11,8 @@ const reasons = [
     ),
   },
   {
-    title: 'Respuesta rápida',
-    desc: 'Atendemos solicitudes en un plazo máximo de 12 horas hábiles, coordinando el servicio de acuerdo con su disponibilidad.',
+    title: 'Rápida respuesta ',
+    desc: 'Nos pondremos en contacto a la brevedad posible para coordinar el servicio de acuerdo con su disponibilidad.',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
         <circle cx="12" cy="12" r="10" />
@@ -22,7 +22,7 @@ const reasons = [
   },
   {
     title: 'Precios',
-    desc: 'Ofrecemos diagnóstico sin costo y tarifas claras desde el inicio, sin cargos adicionales.',
+    desc: 'Ofrecemos diagnóstico sin costo y tarifas definidas desde el inicio. Ante la detección de fallas adicionales, el valor del servicio podrá ajustarse, previa comunicación al cliente.',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
         <line x1="12" y1="1" x2="12" y2="23" />

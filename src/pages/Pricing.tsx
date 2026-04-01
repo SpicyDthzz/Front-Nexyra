@@ -7,7 +7,7 @@ interface Feature {
 
 interface Plan {
   name: string
-  desc: string
+  
   price: string
   featured: boolean
   features: Feature[]
@@ -15,48 +15,47 @@ interface Plan {
 
 const plans: Plan[] = [
   {
-    name: 'Básico, Modificar',
-    desc: 'Ideal para soluciones rápidas de software.',
-    price: '20.000',
+    name: 'Plan Básico',
+   
+    price: '25.000',
     featured: false,
     features: [
-      { text: 'Instalación de software esencial',   included: true  },
-      { text: 'Instalación y actualización de drivers', included: true  },
-      { text: 'Activación Windows u Office',         included: true  },
-      { text: 'Formateo e instalación de SO',        included: false },
-      { text: 'Mantenimiento preventivo',            included: false },
-      { text: 'Respaldo de datos',                   included: false },
-      { text: 'Ensamblado de PC',                    included: false }
+      { text: 'Mantenimiento preventivo',                             included: true  },
+      { text: 'Detección y limpieza de Software malicioso',           included: true  },
+      { text: 'Actualización de controladores y sistema operativo',   included: true  },
+      { text: 'Formateo e instalación de SO',                         included: false },
+      { text: 'Respaldo de datos',                                    included: false },
+      { text: 'Ensamblado de PC',                                     included: false }
     ],
   },
   {
-    name: 'Estándar, Modificar',
-    desc: 'Formateo completo más mantenimiento físico del equipo.',
+    name: 'Plan Estándar',
+    
     price: '35.000',
     featured: true,
     features: [
-      { text: 'Todo lo del plan Básico',             included: true  },
+      { text: 'Respaldo de datos',                   included: true  },
       { text: 'Formateo e instalación de Windows',   included: true  },
       { text: 'Mantenimiento preventivo completo',   included: true  },
-      { text: 'Cambio de pasta térmica',             included: true  },
-      { text: 'Respaldo de datos',                   included: true },
+      { text: 'Instalación de Software Básico',      included: true  },
+      { text: 'Optimización de disco y procesador',  included: true  },
       { text: 'Ensamblado de PC',                    included: false }
       
     ],
   },
   {
-    name: 'Premium, Modificar',
-    desc: 'Para quienes quieren una PC ensamblada a medida.',
+    name: 'Plan Premium',
+    
     price: '50.000',
     featured: false,
     features: [
-      { text: 'Todo lo del plan Estándar',           included: true },
-      { text: 'Ensamblado de PC completo',           included: true },
-      { text: 'Gestión de cables incluida',          included: true },
-      { text: 'Testing de cada componente',          included: true },
-      { text: 'SO instalado y configurado',          included: true },
-      { text: 'Respaldo de datos',                   included: true },
-      { text: 'Soporte post-entrega 7 días',         included: true }
+      { text: 'Mantenimiento preventivo completo',    included: true },
+      { text: 'Ensamblado de PC completo',            included: true },
+      { text: 'Gestión de cables incluida',           included: true },
+      { text: 'S.O instalado y configurado',          included: true },
+      { text: 'Instalación de Software Básico',       included: true },
+      { text: 'Optimización de disco y procesador',   included: true },
+      { text: 'Respaldo de datos',                    included: true },
     ],
   },
 ]
@@ -90,7 +89,7 @@ function Pricing() {
           <p className="section-tag">Planes y precios</p>
           <h2 className="section-title">Elige tu plan</h2>
           <p className="section-sub">
-            Servicios técnicos realizados con estándares profesionales, adaptados a las necesidades de cada equipo. Valores referenciales en CLP. Modificar luego
+            Servicios técnicos realizados con estándares altos, adaptados a las necesidades de cada cliente.
           </p>
         </div>
 
@@ -106,7 +105,7 @@ function Pricing() {
               )}
 
               <h3 className={styles.planName}>{plan.name}</h3>
-              <p className={styles.planDesc}>{plan.desc}</p>
+              
 
               <div className={styles.priceBlock}>
                 <span className={styles.priceFrom}>Desde</span>
@@ -114,7 +113,7 @@ function Pricing() {
                   <span className={styles.priceCur}>$</span>
                   {plan.price}
                 </div>
-                <span className={styles.priceNote}>Precio referencial · CLP</span>
+                <span className={styles.priceNote}>*Incluye costo de visita</span>
               </div>
 
               <ul className={styles.features}>
@@ -144,8 +143,8 @@ function Pricing() {
         </div>
 
         <p className={styles.note}>
-          ¿No sabes qué plan necesitas?{' '}
-          <a href="#contact">Escríbeme y te oriento sin compromiso →</a>
+          ¿No está seguro de qué plan necesita?{' '}
+          <a href="#contact">contáctanos y te orientaremos sin compromiso →</a>
         </p>
       </div>
     </section>
