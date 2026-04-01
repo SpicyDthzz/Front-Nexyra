@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Navbar from '../components/Navbar'
-import Footer from '../components/Footer'
 import { useAuthStore } from '../lib/authStore'
 import { getMisPedidos, type Pedido } from '../services/carritoService'
 import styles from '../styles/EstadoEnvio.module.css'
@@ -59,11 +58,14 @@ function EstadoEnvio() {
     <>
       <Navbar />
       <main className={styles.main}>
-        <p className="section-tag">Seguimiento</p>
-        <h1 className="section-title">Estado de tu Pedido</h1>
-        <p className="section-sub" style={{ marginBottom: '2.5rem' }}>
-          Ingresa el número de tu pedido para ver su estado actual en tiempo real.
-        </p>
+        {/* Contenedor de encabezado centrado */}
+        <div className={styles.headerCentered}>
+          <p className={styles.sectionTag}>Seguimiento</p>
+          <h1 className={styles.sectionTitle}>Estado de tu Pedido</h1>
+          <p className={styles.sectionSub}>
+            Ingresa el número de tu pedido para ver su estado actual en tiempo real.
+          </p>
+        </div>
 
         {/* ─── No autenticado ─── */}
         {!isAuthenticated ? (
@@ -106,7 +108,6 @@ function EstadoEnvio() {
             {/* ─── Resultado ─── */}
             {pedido && (
               <div className={styles.resultCard}>
-                {/* Header */}
                 <div className={styles.resultHeader}>
                   <div>
                     <h2 className={styles.resultTitle}>Pedido #{pedido.id}</h2>
@@ -118,7 +119,6 @@ function EstadoEnvio() {
                   </div>
                 </div>
 
-                {/* ─── Cancelado ─── */}
                 {cancelado ? (
                   <div className={styles.cancelBox}>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
@@ -132,7 +132,6 @@ function EstadoEnvio() {
                     </div>
                   </div>
                 ) : (
-                  /* ─── Timeline de pasos ─── */
                   <div className={styles.timeline}>
                     {PASOS.map((paso, idx) => {
                       const activo = idx === pasoActual
@@ -167,7 +166,6 @@ function EstadoEnvio() {
                   </div>
                 )}
 
-                {/* ─── Items del pedido ─── */}
                 <div className={styles.itemsSection}>
                   <h3 className={styles.itemsTitle}>Productos</h3>
                   {pedido.items.map(item => (
@@ -187,7 +185,6 @@ function EstadoEnvio() {
           </>
         )}
       </main>
-      <Footer />
     </>
   )
 }
