@@ -1,7 +1,8 @@
 import axios from 'axios';
 import { useAuthStore } from '../lib/authStore';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api';
+// Agregada la ruta de Railway como fallback
+const API_URL = import.meta.env.VITE_API_URL || 'https://back-spicytechzz-production.up.railway.app/api';
 
 const api = axios.create({
   baseURL: API_URL,
