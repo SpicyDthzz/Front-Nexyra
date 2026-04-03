@@ -19,22 +19,13 @@ import {
 } from 'recharts'
 import styles from '../styles/AdminDashboard.module.css'
 
-// ─── LISTA OFICIAL DE CATEGORÍAS (Para evitar errores de tipeo) ───
+// ─── LISTA OFICIAL DE CATEGORÍAS ───
 const CATEGORIAS_TIENDA = [
-  'Procesadores',
-  'Placas Madres',
-  'Memorias RAM',
-  'Tarjetas de Video',
-  'Almacenamiento',
-  'Fuentes de Poder',
-  'Gabinetes',
-  'Refrigeración',
-  'Periféricos',
-  'Monitores',
-  'Notebooks'
+  'Procesadores', 'Placas Madres', 'Memorias RAM', 'Tarjetas de Video',
+  'Almacenamiento', 'Fuentes de Poder', 'Gabinetes', 'Refrigeración',
+  'Periféricos', 'Monitores', 'Notebooks'
 ]
 
-// ─── OPCIONES PARA TALLER ───
 const TIPO_EQUIPO_OPTIONS = ['NOTEBOOK', 'DESKTOP', 'CONSOLA', 'OTRO']
 
 const emptyProductoForm: ProductoForm = {
@@ -67,10 +58,9 @@ function AdminDashboard() {
   const navigate = useNavigate()
   const { token, usuario, logout } = useAuthStore()
 
-  // ─── SECCIÓN ACTUALIZADA (AÑADIDO 'taller') ───
   const [seccion, setSeccion] = useState<'resumen' | 'usuarios' | 'productos' | 'pedidos' | 'taller'>('resumen')
 
-  // ─── NUEVOS ESTADOS PARA TALLER TÉCNICO ───
+  // ─── ESTADOS TALLER TÉCNICO ───
   const [busquedaEmail, setBusquedaEmail] = useState('')
   const [equiposUsuario, setEquiposUsuario] = useState<Equipo[]>([])
   const [equipoSeleccionado, setEquipoSeleccionado] = useState<Equipo | null>(null)
@@ -108,31 +98,25 @@ function AdminDashboard() {
 
   const [error, setError] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
+
+  // ─── NUEVOS ESTADOS PARA CLOUDINARY ───
+  const [archivoImagen, setArchivoImagen] = useState<File | null>(null)
   const [uploadingImg, setUploadingImg] = useState(false)
   const [previewImg, setPreviewImg] = useState<string | null>(null)
 
-  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  // ─── MANEJO DE IMAGEN MODIFICADO ───
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
-    if (!file || !token) return
-    setUploadingImg(true)
-    setError(null)
-    try {
-      const formData = new FormData()
-      formData.append('file', file)
-      const res = await fetch('http://localhost:8080/api/imagenes/upload', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
-        body: formData,
-      })
-      if (!res.ok) throw new Error('Error al subir la imagen')
-      const data = await res.json()
-      setProductoForm(prev => ({ ...prev, imagen: data.url }))
-      setPreviewImg(data.url)
-    } catch (err: unknown) {
-      if (err instanceof Error) setError(err.message)
-    } finally {
-      setUploadingImg(false)
+    if (!file) return
+    
+    setArchivoImagen(file) // Guardamos el archivo para mandarlo al final
+    
+    // Vista previa local instantánea
+    const reader = new FileReader()
+    reader.onloadend = () => {
+      setPreviewImg(reader.result as string)
     }
+    reader.readAsDataURL(file)
   }
 
   useEffect(() => {
@@ -148,7 +132,7 @@ function AdminDashboard() {
     setPedidoExpandido(null);
   }, [seccion])
 
-  // ─── NUEVA LÓGICA PARA TALLER ───
+  // ─── LÓGICA PARA TALLER ───
   const buscarEquiposCliente = async () => {
     if (!busquedaEmail) return
     setLoadingTaller(true)
@@ -225,12 +209,14 @@ function AdminDashboard() {
       categoria: p.categoria || '', imagen: p.imagen,
     })
     setPreviewImg(p.imagen)
+    setArchivoImagen(null)
     setModalProducto(p)
   }
 
   const handleNuevoProducto = () => {
     setProductoForm(emptyProductoForm)
     setPreviewImg(null)
+    setArchivoImagen(null)
     setModalProducto('nuevo')
   }
 
@@ -240,17 +226,36 @@ function AdminDashboard() {
       return;
     }
     setError(null)
+    setUploadingImg(true)
+
     try {
+      const formData = new FormData()
+      
+      const productoBlob = new Blob(
+        [JSON.stringify(productoForm)], 
+        { type: 'application/json' }
+      )
+      formData.append('producto', productoBlob)
+
+      if (archivoImagen) {
+        formData.append('imagen', archivoImagen)
+      }
+
       if (modalProducto === 'nuevo') {
-        const nuevo = await createProducto(productoForm)
+        const nuevo = await createProducto(formData as any)
         setProductos(prev => [nuevo, ...prev])
       } else if (modalProducto) {
-        const updated = await updateProducto((modalProducto as ProductoAdmin).id, productoForm)
+        const updated = await updateProducto((modalProducto as ProductoAdmin).id, formData as any)
         setProductos(prev => prev.map(p => p.id === updated.id ? updated : p))
       }
+      
       setModalProducto(null)
+      setArchivoImagen(null)
+      setPreviewImg(null)
     } catch (err: unknown) {
       if (err instanceof Error) setError(err.message)
+    } finally {
+      setUploadingImg(false)
     }
   }
 
@@ -338,7 +343,6 @@ function AdminDashboard() {
             Pedidos
             {pedidosPendientes > 0 && <span className={styles.badge_count}>{pedidosPendientes}</span>}
           </button>
-          {/* ─── NUEVO BOTÓN TALLER ─── */}
           <button className={`${styles.navItem} ${seccion === 'taller' ? styles.active : ''}`} onClick={() => setSeccion('taller')}>
              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
              Taller Técnico
@@ -406,7 +410,6 @@ function AdminDashboard() {
               <div className={styles.stat}><span className={styles.statVal}>${totalVentas.toLocaleString('es-CL')}</span><span className={styles.statLabel}>Total ventas</span></div>
             </>
           )}
-          {/* ─── STATS PARA TALLER ─── */}
           {seccion === 'taller' && (
             <>
               <div className={styles.stat}><span className={styles.statVal}>{equiposUsuario.length}</span><span className={styles.statLabel}>Equipos en Ficha</span></div>
@@ -542,7 +545,7 @@ function AdminDashboard() {
           )
         )}
 
-        {/* ─── NUEVA SECCIÓN: TALLER TÉCNICO ─── */}
+        {/* ─── TALLER TÉCNICO ─── */}
         {seccion === 'taller' && (
           <div className={styles.tallerWrapper}>
             <div className={styles.searchCard}>
@@ -664,7 +667,7 @@ function AdminDashboard() {
         </div>
       )}
 
-      {/* ─── MODALES ORIGINALES PRODUCTOS/USUARIOS (SIN TOCAR) ─── */}
+      {/* ─── MODALES ORIGINALES PRODUCTOS/USUARIOS ─── */}
       {editando && (
         <div className={styles.modalOverlay} onClick={() => setEditando(null)}>
           <div className={styles.modal} onClick={e => e.stopPropagation()}>
@@ -700,8 +703,32 @@ function AdminDashboard() {
               <div className={styles.modalField}><label>Stock *</label><input type="number" value={productoForm.stock} onChange={e => setProductoForm({ ...productoForm, stock: Number(e.target.value) })} className={styles.modalInput} /></div>
             </div>
             <div className={styles.modalField}><label>Descripción</label><textarea value={productoForm.descripcion} onChange={e => setProductoForm({ ...productoForm, descripcion: e.target.value })} className={styles.modalTextarea} rows={3} /></div>
-            <div className={styles.modalField}><label>Imagen del producto</label><div className={styles.imageUploader} onClick={() => fileInputRef.current?.click()}>{previewImg ? <img src={previewImg} alt="Preview" className={styles.imagePreview} /> : <div className={styles.imagePlaceholder}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span>{uploadingImg ? 'Subiendo...' : 'Clic para subir imagen'}</span><span className={styles.imageHint}>JPG, PNG o WebP · Máx 5MB</span></div>}</div>{previewImg && <button className={styles.removeImgBtn} onClick={() => { setPreviewImg(null); setProductoForm(prev => ({ ...prev, imagen: null })) }}>Quitar imagen</button>}<input ref={fileInputRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={handleImageUpload} /></div>
-            <div className={styles.modalActions}><button className={styles.cancelBtn} onClick={() => setModalProducto(null)}>Cancelar</button><button className={styles.saveBtn} onClick={handleProductoSave}>{modalProducto === 'nuevo' ? 'Crear producto' : 'Guardar cambios'}</button></div>
+            <div className={styles.modalField}>
+              <label>Imagen del producto</label>
+              <div className={styles.imageUploader} onClick={() => fileInputRef.current?.click()}>
+                {previewImg ? (
+                  <img src={previewImg} alt="Preview" className={styles.imagePreview} />
+                ) : (
+                  <div className={styles.imagePlaceholder}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                    <span>{uploadingImg ? 'Procesando...' : 'Clic para subir imagen'}</span>
+                    <span className={styles.imageHint}>JPG, PNG o WebP · Máx 5MB</span>
+                  </div>
+                )}
+              </div>
+              {previewImg && !uploadingImg && (
+                <button className={styles.removeImgBtn} onClick={() => { setPreviewImg(null); setArchivoImagen(null); setProductoForm(prev => ({ ...prev, imagen: null })) }}>
+                  Quitar imagen
+                </button>
+              )}
+              <input ref={fileInputRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={handleImageUpload} />
+            </div>
+            <div className={styles.modalActions}>
+              <button className={styles.cancelBtn} onClick={() => setModalProducto(null)}>Cancelar</button>
+              <button className={styles.saveBtn} onClick={handleProductoSave} disabled={uploadingImg}>
+                {uploadingImg ? 'Subiendo...' : modalProducto === 'nuevo' ? 'Crear producto' : 'Guardar cambios'}
+              </button>
+            </div>
           </div>
         </div>
       )}

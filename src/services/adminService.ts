@@ -72,16 +72,6 @@ export async function getProductosAdmin(): Promise<ProductoAdmin[]> {
   return res.data;
 }
 
-export async function createProducto(data: ProductoForm): Promise<ProductoAdmin> {
-  const res = await api.post('/productos/admin', data);
-  return res.data;
-}
-
-export async function updateProducto(id: number, data: ProductoForm): Promise<ProductoAdmin> {
-  const res = await api.put(`/productos/admin/${id}`, data);
-  return res.data;
-}
-
 export async function toggleProducto(id: number): Promise<void> {
   await api.patch(`/productos/admin/${id}/toggle`);
 }
@@ -100,4 +90,18 @@ export async function updateEstadoPedido(id: number, estado: string): Promise<Pe
 export const actualizarEstadoPedido = async (id: number, nuevoEstado: string) => {
   const res = await api.put(`/pedidos/${id}/estado`, { estado: nuevoEstado });
   return res.data;
+};
+// En adminService.ts
+export const createProducto = async (formData: FormData) => {
+  const { data } = await api.post('/productos/admin', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' }
+  });
+  return data;
+};
+
+export const updateProducto = async (id: number, formData: FormData) => {
+  const { data } = await api.put(`/productos/admin/${id}`, formData, {
+    headers: { 'Content-Type': 'multipart/form-data' }
+  });
+  return data;
 };
