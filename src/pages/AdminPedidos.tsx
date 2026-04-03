@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useAuthStore } from '../lib/authStore'
+import api from '../services/api' // Usamos la nueva instancia en vez de fetch nativo
 import styles from '../styles/Admin.module.css'
 
 // Estos deben coincidir EXACTAMENTE con tu Enum en Java
@@ -14,7 +14,6 @@ interface Pedido {
 }
 
 function AdminPedidos() {
-  const { token } = useAuthStore()
   const [pedidos, setPedidos] = useState<Pedido[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -24,11 +23,9 @@ function AdminPedidos() {
 
   const fetchPedidos = async () => {
     try {
-      const res = await fetch('http://localhost:8080/api/pedidos/admin/todos', {
-        headers: { 'Authorization': `Bearer ${token}` }
-      })
-      const data = await res.json()
-      setPedidos(data)
+      // Llamada limpia con Axios (el interceptor pone el token)
+      const res = await api.get('/pedidos/admin/todos')
+      setPedidos(res.data)
     } catch (err) {
       console.error("Error cargando pedidos", err)
     } finally {
@@ -38,19 +35,11 @@ function AdminPedidos() {
 
   const handleCambioEstado = async (id: number, nuevoEstado: string) => {
     try {
-      const res = await fetch(`http://localhost:8080/api/pedidos/${id}/estado`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({ estado: nuevoEstado })
-      })
-
-      if (res.ok) {
-        // Actualización optimista en la interfaz
-        setPedidos(prev => prev.map(p => p.id === id ? { ...p, estado: nuevoEstado } : p))
-      }
+      // Llamada limpia con Axios
+      await api.put(`/pedidos/${id}/estado`, { estado: nuevoEstado })
+      
+      // Actualización optimista en la interfaz
+      setPedidos(prev => prev.map(p => p.id === id ? { ...p, estado: nuevoEstado } : p))
     } catch (err) {
       alert("No se pudo actualizar el estado")
     }

@@ -18,7 +18,7 @@ function getPasoActual(estado: string): number {
 }
 
 function EstadoEnvio() {
-  const { isAuthenticated, token } = useAuthStore()
+  const { isAuthenticated } = useAuthStore() // Quitamos 'token'
   const [orderId, setOrderId] = useState('')
   const [pedido, setPedido] = useState<Pedido | null>(null)
   const [buscando, setBuscando] = useState(false)
@@ -26,14 +26,14 @@ function EstadoEnvio() {
 
   const handleBuscar = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!token || !orderId.trim()) return
+    if (!orderId.trim()) return
 
     setBuscando(true)
     setError(null)
     setPedido(null)
 
     try {
-      const pedidos = await getMisPedidos(token)
+      const pedidos = await getMisPedidos() // Llamada sin token
       const encontrado = pedidos.find(p => p.id === Number(orderId.trim()))
       if (encontrado) {
         setPedido(encontrado)

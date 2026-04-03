@@ -874,3 +874,279 @@
   .chartsGrid { grid-template-columns: 1fr; }
   .chartCardFull { grid-column: span 1; }
 }
+
+/* ─── TALLER TÉCNICO (NUEVO) ─── */
+
+.tallerWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  animation: fadeInUp 0.4s ease-out;
+}
+
+.searchCard {
+  background: var(--dark2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+}
+
+.searchCard h3 {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  margin-bottom: 1rem;
+  color: var(--white);
+}
+
+.searchBarTaller {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.searchBarTaller .modalInput {
+  flex: 1;
+}
+
+.tallerActions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.5rem;
+}
+
+.equiposGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.25rem;
+}
+
+.equipoCardAdmin {
+  background: var(--dark2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.equipoCardAdmin:hover {
+  border-color: var(--purple-border);
+  transform: translateY(-2px);
+}
+
+.equipoHeaderAdmin {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.equipoHeaderAdmin h4 {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  color: var(--white);
+  margin: 0;
+}
+
+.equipoHeaderAdmin small {
+  color: var(--gray);
+  font-size: 0.75rem;
+}
+
+.serieLabel {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--purple-light);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.specsText {
+  font-size: 0.8rem;
+  color: var(--gray);
+  line-height: 1.4;
+  background: rgba(0, 0, 0, 0.2);
+  padding: 0.75rem;
+  border-radius: var(--radius-sm);
+  margin: 0.25rem 0;
+}
+
+.equipoFooterAdmin {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.equipoFooterAdmin button {
+  flex: 1;
+}
+
+/* ─── MODAL HISTORIAL TÉCNICO ─── */
+
+.modalLarge {
+  max-width: 700px !important;
+}
+
+.historialList {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin: 1.5rem 0;
+  max-height: 400px;
+  overflow-y: auto;
+  padding-right: 0.5rem;
+}
+
+/* Scrollbar para el historial */
+.historialList::-webkit-scrollbar { width: 5px; }
+.historialList::-webkit-scrollbar-track { background: transparent; }
+.historialList::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+.historialItem {
+  background: var(--dark3);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--purple);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+}
+
+.historialHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+  font-size: 0.8rem;
+}
+
+.garantiaBadge {
+  background: rgba(34, 197, 94, 0.1);
+  color: #4ade80;
+  border: 1px solid rgba(34, 197, 94, 0.2);
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.historialItem p {
+  font-size: 0.85rem;
+  margin: 0.35rem 0;
+  color: var(--gray);
+}
+
+.historialItem strong {
+  color: var(--white);
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Taller Técnico - Layout */
+.tallerWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin-top: 1rem;
+}
+
+.searchCard {
+  background: var(--dark2);
+  padding: 1.5rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+}
+
+.searchBarTaller {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.equiposGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.25rem;
+}
+
+.equipoCardAdmin {
+  background: var(--dark3);
+  padding: 1.25rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  transition: transform 0.2s;
+}
+
+.equipoCardAdmin:hover {
+  transform: translateY(-2px);
+  border-color: var(--purple-border);
+}
+
+.equipoHeaderAdmin h4 {
+  color: var(--white);
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  margin-bottom: 0.2rem;
+}
+
+.serieLabel {
+  color: var(--purple-light);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.specsText {
+  color: var(--gray);
+  font-size: 0.85rem;
+  line-height: 1.4;
+  background: rgba(0,0,0,0.15);
+  padding: 0.5rem;
+  border-radius: 4px;
+}
+
+.equipoFooterAdmin {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+/* Modales adicionales */
+.modalLarge {
+  max-width: 800px !important;
+  width: 90% !important;
+}
+
+.historialList {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-height: 400px;
+  overflow-y: auto;
+  margin: 1rem 0;
+  padding-right: 0.5rem;
+}
+
+.historialItem {
+  background: rgba(255,255,255,0.03);
+  padding: 1rem;
+  border-radius: var(--radius-sm);
+  border-left: 4px solid var(--purple);
+}
+
+.historialHeader {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.garantiaBadge {
+  background: rgba(74, 222, 128, 0.1);
+  color: #4ade80;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+}

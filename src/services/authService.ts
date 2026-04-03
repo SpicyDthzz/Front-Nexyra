@@ -1,4 +1,4 @@
-const API_URL = 'http://localhost:8080/api/auth'
+import api from './api';
 
 export interface RegisterData {
   nombre: string
@@ -22,46 +22,20 @@ export interface AuthResponse {
 }
 
 export async function register(data: RegisterData): Promise<AuthResponse> {
-  const res = await fetch(`${API_URL}/register`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data),
-  })
-
-  if (!res.ok) {
-    const error = await res.text()
-    throw new Error(error || 'Error al registrarse')
-  }
-
-  return res.json()
+  const res = await api.post('/auth/register', data);
+  return res.data;
 }
 
 export async function login(data: LoginData): Promise<AuthResponse> {
-  const res = await fetch(`${API_URL}/login`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data),
-  })
-
-  if (!res.ok) {
-    const error = await res.text()
-    throw new Error(error || 'Credenciales incorrectas')
+  try {
+    const res = await api.post('/auth/login', data);
+    return res.data;
+  } catch (error: any) {
+    throw new Error(error.message || 'Credenciales incorrectas');
   }
-
-  return res.json()
 }
 
 export const recuperarPassword = async (email: string) => {
-  const res = await fetch('http://localhost:8080/api/auth/recuperar-password', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email }),
-  });
-
-  if (!res.ok) {
-    const errorData = await res.json().catch(() => null);
-    throw new Error(errorData?.message || 'No se pudo procesar la solicitud');
-  }
-
-  return res.json();
+  const res = await api.post('/auth/recuperar-password', { email });
+  return res.data;
 };

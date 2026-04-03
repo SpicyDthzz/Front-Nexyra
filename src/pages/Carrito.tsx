@@ -13,7 +13,7 @@ import styles from '../styles/Carrito.module.css'
 
 function Carrito() {
   const navigate = useNavigate()
-  const { token, isAuthenticated } = useAuthStore()
+  const { isAuthenticated } = useAuthStore() // Quitamos 'token'
 
   const [carrito, setCarrito] = useState<CarritoResponse | null>(null)
   const [loading, setLoading] = useState(true)
@@ -30,9 +30,8 @@ function Carrito() {
   }, [])
 
   const cargarCarrito = async () => {
-    if (!token) return
     try {
-      const data = await getCarrito(token)
+      const data = await getCarrito() // Llamada sin token
       setCarrito(data)
     } catch {
       setError('Error al cargar el carrito')
@@ -42,10 +41,9 @@ function Carrito() {
   }
 
   const handleCantidad = async (itemId: number, cantidad: number) => {
-    if (!token) return
     setError(null)
     try {
-      const data = await actualizarCantidad(token, itemId, cantidad)
+      const data = await actualizarCantidad(itemId, cantidad) // Llamada sin token
       setCarrito(data)
     } catch (err: unknown) {
       if (err instanceof Error) setError(err.message)
@@ -53,10 +51,9 @@ function Carrito() {
   }
 
   const handleEliminar = async (itemId: number) => {
-    if (!token) return
     setError(null)
     try {
-      const data = await eliminarDelCarrito(token, itemId)
+      const data = await eliminarDelCarrito(itemId) // Llamada sin token
       setCarrito(data)
     } catch {
       setError('Error al eliminar el producto')
@@ -64,9 +61,9 @@ function Carrito() {
   }
 
   const handleVaciar = async () => {
-    if (!token || !confirm('¿Vaciar todo el carrito?')) return
+    if (!confirm('¿Vaciar todo el carrito?')) return
     try {
-      await vaciarCarrito(token)
+      await vaciarCarrito() // Llamada sin token
       setCarrito({ items: [], total: 0, totalItems: 0 })
     } catch {
       setError('Error al vaciar el carrito')
@@ -74,11 +71,10 @@ function Carrito() {
   }
 
   const handleConfirmar = async () => {
-    if (!token) return
     setConfirmando(true)
     setError(null)
     try {
-      const pedido = await confirmarPedido(token)
+      const pedido = await confirmarPedido() // Llamada sin token
       setCarrito({ items: [], total: 0, totalItems: 0 })
       setExito(`¡Pedido #${pedido.id} confirmado! Total: $${pedido.total.toLocaleString('es-CL')}`)
     } catch (err: unknown) {

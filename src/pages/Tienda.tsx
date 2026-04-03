@@ -52,7 +52,7 @@ function ProductoCard({ producto, onAgregar, onVerDetalle }: { producto: Product
 
 function Tienda() {
   const navigate = useNavigate()
-  const { token, isAuthenticated } = useAuthStore()
+  const { isAuthenticated } = useAuthStore() // Quitamos token
 
   const [productos, setProductos] = useState<Producto[]>([])
   const [loading, setLoading] = useState(true)
@@ -136,9 +136,8 @@ function Tienda() {
 
   const handleAgregar = async (productoId: number) => {
     if (!isAuthenticated) return navigate('/login')
-    if (!token) return
     try {
-      await agregarAlCarrito(token, productoId, 1)
+      await agregarAlCarrito(productoId, 1) // Sin token
       setFeedback('¡Agregado al carrito!')
       setTimeout(() => setFeedback(null), 2500)
     } catch (err: any) {
@@ -158,10 +157,10 @@ function Tienda() {
   const handleEnviarResena = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!isAuthenticated) return navigate('/login')
-    if (!token || !productoSeleccionado || miCalificacion === 0) return
+    if (!productoSeleccionado || miCalificacion === 0) return
     setEnviandoResena(true)
     try {
-      const nueva = await crearResena(token, { productoId: productoSeleccionado.id, calificacion: miCalificacion, comentario: miComentario })
+      const nueva = await crearResena({ productoId: productoSeleccionado.id, calificacion: miCalificacion, comentario: miComentario }) // Sin token
       setResenas([nueva, ...resenas])
       setMiCalificacion(0); setMiComentario(''); setFeedback('¡Reseña enviada!')
       setTimeout(() => setFeedback(null), 2500)

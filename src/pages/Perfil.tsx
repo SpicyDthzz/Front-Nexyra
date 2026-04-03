@@ -20,7 +20,8 @@ const estadoLabel: Record<string, { label: string; color: string }> = {
 
 function Perfil() {
   const navigate = useNavigate()
-  const { token, usuario, setAuth, logout } = useAuthStore()
+  // Mantenemos el token solo para pasarlo al setAuth al actualizar el perfil
+  const { token, isAuthenticated, setAuth, logout } = useAuthStore()
 
   const [seccion, setSeccion] = useState<Seccion>('info')
   const [perfil, setPerfil] = useState<PerfilUsuario | null>(null)
@@ -37,8 +38,10 @@ function Perfil() {
   const [confirmEliminar, setConfirmEliminar] = useState('')
 
   useEffect(() => {
-    if (!token) { navigate('/login'); return }
-    Promise.all([getPerfil(token), getMisPedidos(token)])
+    if (!isAuthenticated) { navigate('/login'); return }
+    
+    // Llamadas limpias sin token
+    Promise.all([getPerfil(), getMisPedidos()])
       .then(([p, ped]) => {
         setPerfil(p)
         setPedidos(ped)
@@ -46,7 +49,7 @@ function Perfil() {
         setDirForm({ direccion: p.direccion || '' })
       })
       .finally(() => setLoading(false))
-  }, [token])
+  }, [isAuthenticated, navigate])
 
   const mostrarExito = (msg: string) => {
     setExito(msg)
@@ -57,15 +60,16 @@ function Perfil() {
   // ─── Actualizar info ───
   const handleInfo = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!token) return
     try {
-      const updated = await updatePerfil(token, {
+      const updated = await updatePerfil({
         nombre: infoForm.nombre,
         telefono: infoForm.telefono,
         direccion: perfil?.direccion || '',
       })
       setPerfil(updated)
-      setAuth(token, { id: updated.id, nombre: updated.nombre, email: updated.email, roles: updated.roles })
+      if (token) {
+        setAuth(token, { id: updated.id, nombre: updated.nombre, email: updated.email, roles: updated.roles })
+      }
       mostrarExito('Perfil actualizado correctamente')
     } catch (err: unknown) {
       if (err instanceof Error) setError(err.message)
@@ -75,9 +79,9 @@ function Perfil() {
   // ─── Actualizar dirección ───
   const handleDireccion = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!token || !perfil) return
+    if (!perfil) return
     try {
-      const updated = await updatePerfil(token, {
+      const updated = await updatePerfil({
         nombre: perfil.nombre,
         telefono: perfil.telefono || '',
         direccion: dirForm.direccion,
@@ -92,13 +96,12 @@ function Perfil() {
   // ─── Cambiar contraseña ───
   const handlePassword = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!token) return
     if (passForm.passwordNueva !== passForm.confirmar) {
       setError('Las contraseñas no coinciden')
       return
     }
     try {
-      await cambiarPassword(token, {
+      await cambiarPassword({
         passwordActual: passForm.passwordActual,
         passwordNueva: passForm.passwordNueva,
       })
@@ -111,9 +114,9 @@ function Perfil() {
 
   // ─── Eliminar cuenta ───
   const handleEliminar = async () => {
-    if (!token || confirmEliminar !== 'ELIMINAR') return
+    if (confirmEliminar !== 'ELIMINAR') return
     try {
-      await eliminarCuenta(token)
+      await eliminarCuenta()
       logout()
       navigate('/')
     } catch (err: unknown) {

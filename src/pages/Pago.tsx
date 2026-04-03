@@ -17,12 +17,12 @@ function formatExpiry(value: string) {
 
 function Pago() {
   const navigate = useNavigate()
-  const { token, isAuthenticated } = useAuthStore()
+  const { isAuthenticated } = useAuthStore() // Quitamos token
 
   const [total, setTotal] = useState<number>(0)
   const [comercio] = useState("SpicyTechzz")
   const [loading, setLoading] = useState(true)
-  const [simulandoRedireccion, setSimulandoRedireccion] = useState(true) // Estado para la pantalla de "Conectando"
+  const [simulandoRedireccion, setSimulandoRedireccion] = useState(true)
   const [procesando, setProcesando] = useState(false)
   const [resultado, setResultado] = useState<PagoResponse | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -37,8 +37,8 @@ function Pago() {
 
   useEffect(() => {
     if (!isAuthenticated) { navigate('/login'); return }
-    if (!token) return
-    getCarrito(token)
+    
+    getCarrito() // Llamada sin token
       .then(data => {
         if (data.items.length === 0) {
           navigate('/carrito')
@@ -46,13 +46,12 @@ function Pago() {
         }
         setTotal(data.total)
         
-        // Simulamos la redirección a WebPay por 2.5 segundos
         setTimeout(() => {
           setSimulandoRedireccion(false)
         }, 2500)
       })
       .finally(() => setLoading(false))
-  }, [token, isAuthenticated, navigate])
+  }, [isAuthenticated, navigate])
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target
@@ -69,12 +68,11 @@ function Pago() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!token) return
     setProcesando(true)
     setError(null)
 
     try {
-      const res = await procesarPago(token, {
+      const res = await procesarPago({ // Llamada sin token
         numeroTarjeta: form.numeroTarjeta.replace(/\s/g, ''),
         fechaVencimiento: form.fechaVencimiento,
         cvv: form.cvv,
@@ -92,7 +90,6 @@ function Pago() {
 
   if (loading) return null
 
-  // ─── PANTALLA DE CARGA: SIMULACIÓN DE REDIRECCIÓN ───
   if (simulandoRedireccion) {
     return (
       <div className={styles.redirectScreen}>
@@ -125,7 +122,7 @@ function Pago() {
 
       <div className={styles.webpayContainer}>
         
-        {/* ─── RESULTADO DEL PAGO (Vuelve al estilo SpicyTechzz) ─── */}
+        {/* ─── RESULTADO DEL PAGO ─── */}
         {resultado ? (
           <div className={styles.resultCard}>
             {resultado.estado === 'APROBADO' ? (
@@ -226,7 +223,7 @@ function Pago() {
                 </div>
               </div>
 
-              {/* Tarjetas de prueba (Solo visibles para ti como admin/dev) */}
+              {/* Tarjetas de prueba */}
               <div className={styles.testCards}>
                 <span className={styles.testLabel}>Entorno de simulación - Tarjetas:</span>
                 <code onClick={() => setForm(f => ({ ...f, numeroTarjeta: '4111 1111 1111 1111' }))} className={styles.testCard + ' ' + styles.testApproved}>

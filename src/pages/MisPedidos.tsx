@@ -14,7 +14,7 @@ const estadoLabel: Record<string, { label: string; color: string }> = {
 
 function MisPedidos() {
   const navigate = useNavigate()
-  const { token, isAuthenticated } = useAuthStore()
+  const { isAuthenticated } = useAuthStore() // Quitamos 'token'
 
   const [pedidos, setPedidos] = useState<Pedido[]>([])
   const [loading, setLoading] = useState(true)
@@ -22,8 +22,9 @@ function MisPedidos() {
 
   useEffect(() => {
     if (!isAuthenticated) { navigate('/login'); return }
-    if (!token) return
-    getMisPedidos(token)
+    
+    // Llamada sin pasar el token
+    getMisPedidos()
       .then(setPedidos)
       .finally(() => setLoading(false))
   }, [])

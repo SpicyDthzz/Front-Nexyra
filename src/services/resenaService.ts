@@ -1,3 +1,5 @@
+import api from './api';
+
 export interface ResenaResponse {
   id: number;
   productoId: number;
@@ -13,28 +15,17 @@ export interface ResenaRequest {
   comentario: string;
 }
 
-const API_URL = 'http://localhost:8080/api/resenas';
-
 export const getResenasPorProducto = async (productoId: number): Promise<ResenaResponse[]> => {
-  const res = await fetch(`${API_URL}/producto/${productoId}`);
-  if (!res.ok) throw new Error('Error al obtener las reseñas');
-  return res.json();
+  const res = await api.get(`/resenas/producto/${productoId}`);
+  return res.data;
 };
 
-export const crearResena = async (token: string, data: ResenaRequest): Promise<ResenaResponse> => {
-  const res = await fetch(API_URL, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify(data),
-  });
-
-  if (!res.ok) {
-    const errorData = await res.json().catch(() => null);
-    throw new Error(errorData?.message || 'Error al crear la reseña. ¿Ya comentaste este producto?');
+export const crearResena = async (data: ResenaRequest): Promise<ResenaResponse> => {
+  try {
+    const res = await api.post('/resenas', data);
+    return res.data;
+  } catch (error: any) {
+    // Mantenemos tu mensaje de error personalizado
+    throw new Error(error.message || 'Error al crear la reseña. ¿Ya comentaste este producto?');
   }
-  
-  return res.json();
 };

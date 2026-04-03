@@ -1,11 +1,10 @@
-import Topbar from '../components/Topbar'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 
 const Privacidad = () => {
   return (
     <>
-      <Topbar />
+
       <Navbar />
       <main style={{ padding: '120px 20px', maxWidth: '800px', margin: '0 auto', minHeight: '80vh' }}>
         <p className="section-tag">Legal</p>

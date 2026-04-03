@@ -7,6 +7,12 @@ import {
   getTodosPedidos, updateEstadoPedido,
   type UsuarioAdmin, type ProductoAdmin, type ProductoForm, type PedidoAdmin,
 } from '../services/adminService'
+// ─── NUEVA IMPORTACIÓN PARA TALLER ───
+import {
+  getMisEquipos, registrarEquipoAdmin, agregarIntervencionAdmin, getDetallesEquipo,
+  type Equipo, type Intervencion
+} from '../services/historialService'
+
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   BarChart, Bar, PieChart, Pie, Cell, Legend
@@ -27,6 +33,9 @@ const CATEGORIAS_TIENDA = [
   'Monitores',
   'Notebooks'
 ]
+
+// ─── OPCIONES PARA TALLER ───
+const TIPO_EQUIPO_OPTIONS = ['NOTEBOOK', 'DESKTOP', 'CONSOLA', 'OTRO']
 
 const emptyProductoForm: ProductoForm = {
   nombre: '', descripcion: '', precio: 0,
@@ -58,8 +67,27 @@ function AdminDashboard() {
   const navigate = useNavigate()
   const { token, usuario, logout } = useAuthStore()
 
-  const [seccion, setSeccion] = useState<'resumen' | 'usuarios' | 'productos' | 'pedidos'>('resumen')
+  // ─── SECCIÓN ACTUALIZADA (AÑADIDO 'taller') ───
+  const [seccion, setSeccion] = useState<'resumen' | 'usuarios' | 'productos' | 'pedidos' | 'taller'>('resumen')
 
+  // ─── NUEVOS ESTADOS PARA TALLER TÉCNICO ───
+  const [busquedaEmail, setBusquedaEmail] = useState('')
+  const [equiposUsuario, setEquiposUsuario] = useState<Equipo[]>([])
+  const [equipoSeleccionado, setEquipoSeleccionado] = useState<Equipo | null>(null)
+  const [historialEquipo, setHistorialEquipo] = useState<Intervencion[]>([])
+  const [loadingTaller, setLoadingTaller] = useState(false)
+  const [modalEquipo, setModalEquipo] = useState(false)
+  const [modalIntervencion, setModalIntervencion] = useState(false)
+  const [modalHistorial, setModalHistorial] = useState(false)
+
+  const [nuevoEquipoForm, setNuevoEquipoForm] = useState({
+    tipo: 'NOTEBOOK', marca: '', modelo: '', serie: '', especificaciones: '', observaciones: ''
+  })
+  const [nuevaIntForm, setNuevaIntForm] = useState({
+    problemaReportado: '', diagnostico: '', solucionAplicada: '', precio: 0, tecnicoResponsable: usuario?.nombre || ''
+  })
+
+  // ─── ESTADOS ORIGINALES ───
   const [pageUsuarios, setPageUsuarios] = useState(1)
   const [pageProductos, setPageProductos] = useState(1)
   const [pagePedidos, setPagePedidos] = useState(1)
@@ -108,11 +136,10 @@ function AdminDashboard() {
   }
 
   useEffect(() => {
-    if (!token) return
-    getUsuarios(token).then(setUsuarios).finally(() => setLoadingUsuarios(false))
-    getProductosAdmin(token).then(setProductos).finally(() => setLoadingProductos(false))
-    getTodosPedidos(token).then(setPedidos).finally(() => setLoadingPedidos(false))
-  }, [token])
+    getUsuarios().then(setUsuarios).finally(() => setLoadingUsuarios(false))
+    getProductosAdmin().then(setProductos).finally(() => setLoadingProductos(false))
+    getTodosPedidos().then(setPedidos).finally(() => setLoadingPedidos(false))
+  }, [])
 
   const handleLogout = () => { logout(); navigate('/') }
 
@@ -121,15 +148,61 @@ function AdminDashboard() {
     setPedidoExpandido(null);
   }, [seccion])
 
+  // ─── NUEVA LÓGICA PARA TALLER ───
+  const buscarEquiposCliente = async () => {
+    if (!busquedaEmail) return
+    setLoadingTaller(true)
+    setError(null)
+    try {
+      const user = usuarios.find(u => u.email === busquedaEmail)
+      if (!user) throw new Error("Usuario no encontrado en la base de datos")
+      const data = await getMisEquipos(user.id)
+      setEquiposUsuario(data)
+    } catch (err: any) {
+      setError(err.message)
+      setEquiposUsuario([])
+    } finally {
+      setLoadingTaller(false)
+    }
+  }
+
+  const handleGuardarEquipo = async () => {
+    try {
+      await registrarEquipoAdmin(nuevoEquipoForm as any, busquedaEmail)
+      setModalEquipo(false)
+      buscarEquiposCliente()
+      setNuevoEquipoForm({ tipo: 'NOTEBOOK', marca: '', modelo: '', serie: '', especificaciones: '', observaciones: '' })
+    } catch (err: any) { setError(err.message) }
+  }
+
+  const handleGuardarIntervencion = async () => {
+    if (!equipoSeleccionado) return
+    try {
+      await agregarIntervencionAdmin(equipoSeleccionado.id, nuevaIntForm)
+      setModalIntervencion(false)
+      setNuevaIntForm({ problemaReportado: '', diagnostico: '', solucionAplicada: '', precio: 0, tecnicoResponsable: usuario?.nombre || '' })
+      alert("Intervención registrada con éxito")
+    } catch (err: any) { setError(err.message) }
+  }
+
+  const abrirHistorial = async (equipo: Equipo) => {
+    setEquipoSeleccionado(equipo)
+    try {
+      const data = await getDetallesEquipo(equipo.id)
+      setHistorialEquipo(data)
+      setModalHistorial(true)
+    } catch (err: any) { setError("Error al cargar el historial técnico") }
+  }
+
+  // ─── HANDLERS ORIGINALES ───
   const handleToggleUsuario = async (id: number) => {
-    if (!token) return
-    await toggleUsuario(token, id)
+    await toggleUsuario(id)
     setUsuarios(prev => prev.map(u => u.id === id ? { ...u, activo: !u.activo } : u))
   }
 
   const handleDeleteUsuario = async (id: number) => {
-    if (!token || !confirm('¿Eliminar este usuario?')) return
-    await deleteUsuario(token, id)
+    if (!confirm('¿Eliminar este usuario?')) return
+    await deleteUsuario(id)
     setUsuarios(prev => prev.filter(u => u.id !== id))
   }
 
@@ -139,8 +212,8 @@ function AdminDashboard() {
   }
 
   const handleEditSave = async () => {
-    if (!token || !editando) return
-    const updated = await updateUsuario(token, editando.id, editForm)
+    if (!editando) return
+    const updated = await updateUsuario(editando.id, editForm)
     setUsuarios(prev => prev.map(u => u.id === updated.id ? updated : u))
     setEditando(null)
   }
@@ -162,7 +235,6 @@ function AdminDashboard() {
   }
 
   const handleProductoSave = async () => {
-    if (!token) return
     if (!productoForm.categoria) {
       setError("Debes seleccionar una categoría");
       return;
@@ -170,10 +242,10 @@ function AdminDashboard() {
     setError(null)
     try {
       if (modalProducto === 'nuevo') {
-        const nuevo = await createProducto(token, productoForm)
+        const nuevo = await createProducto(productoForm)
         setProductos(prev => [nuevo, ...prev])
       } else if (modalProducto) {
-        const updated = await updateProducto(token, (modalProducto as ProductoAdmin).id, productoForm)
+        const updated = await updateProducto((modalProducto as ProductoAdmin).id, productoForm)
         setProductos(prev => prev.map(p => p.id === updated.id ? updated : p))
       }
       setModalProducto(null)
@@ -183,16 +255,14 @@ function AdminDashboard() {
   }
 
   const handleToggleProducto = async (id: number) => {
-    if (!token) return
-    await toggleProducto(token, id)
+    await toggleProducto(id)
     setProductos(prev => prev.map(p => p.id === id ? { ...p, activo: !p.activo } : p))
   }
 
   const handleEstadoPedido = async (id: number, estado: string) => {
-    if (!token) return
     setError(null)
     try {
-      const updated = await updateEstadoPedido(token, id, estado)
+      const updated = await updateEstadoPedido(id, estado)
       setPedidos(prev => prev.map(p => p.id === updated.id ? { ...p, estado: updated.estado } : p))
     } catch (err: unknown) {
       if (err instanceof Error) setError(err.message)
@@ -268,6 +338,11 @@ function AdminDashboard() {
             Pedidos
             {pedidosPendientes > 0 && <span className={styles.badge_count}>{pedidosPendientes}</span>}
           </button>
+          {/* ─── NUEVO BOTÓN TALLER ─── */}
+          <button className={`${styles.navItem} ${seccion === 'taller' ? styles.active : ''}`} onClick={() => setSeccion('taller')}>
+             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+             Taller Técnico
+          </button>
         </nav>
         <div className={styles.sidebarFooter}>
           <div className={styles.adminInfo}>
@@ -288,7 +363,7 @@ function AdminDashboard() {
         <div className={styles.header}>
           <div>
             <h1 className={styles.title}>
-              {seccion === 'resumen' ? 'Dashboard General' : seccion === 'usuarios' ? 'Gestión de usuarios' : seccion === 'productos' ? 'Gestión de productos' : 'Gestión de pedidos'}
+              {seccion === 'resumen' ? 'Dashboard General' : seccion === 'usuarios' ? 'Gestión de usuarios' : seccion === 'productos' ? 'Gestión de productos' : seccion === 'pedidos' ? 'Gestión de pedidos' : 'Taller Técnico'}
             </h1>
             <p className={styles.subtitle}>Panel de administración SpicyTechzz</p>
           </div>
@@ -329,6 +404,15 @@ function AdminDashboard() {
               <div className={styles.stat}><span className={styles.statVal}>{pedidosPendientes}</span><span className={styles.statLabel}>Pendientes</span></div>
               <div className={styles.stat}><span className={styles.statVal}>{pedidos.filter(p => p.estado === 'ENTREGADO').length}</span><span className={styles.statLabel}>Entregados</span></div>
               <div className={styles.stat}><span className={styles.statVal}>${totalVentas.toLocaleString('es-CL')}</span><span className={styles.statLabel}>Total ventas</span></div>
+            </>
+          )}
+          {/* ─── STATS PARA TALLER ─── */}
+          {seccion === 'taller' && (
+            <>
+              <div className={styles.stat}><span className={styles.statVal}>{equiposUsuario.length}</span><span className={styles.statLabel}>Equipos en Ficha</span></div>
+              <div className={styles.stat}><span className={styles.statVal}>6 Meses</span><span className={styles.statLabel}>Garantía Legal</span></div>
+              <div className={styles.stat}><span className={styles.statVal}>{usuarios.length}</span><span className={styles.statLabel}>Clientes Posibles</span></div>
+              <div className={styles.stat}><span className={styles.statVal}>Taller</span><span className={styles.statLabel}>Estado Sistema</span></div>
             </>
           )}
         </div>
@@ -457,8 +541,130 @@ function AdminDashboard() {
             </div>
           )
         )}
+
+        {/* ─── NUEVA SECCIÓN: TALLER TÉCNICO ─── */}
+        {seccion === 'taller' && (
+          <div className={styles.tallerWrapper}>
+            <div className={styles.searchCard}>
+              <h3>Buscar Ficha por Email del Cliente</h3>
+              <div className={styles.searchBarTaller}>
+                <input 
+                  type="email" 
+                  placeholder="ejemplo@correo.com" 
+                  value={busquedaEmail} 
+                  onChange={(e) => setBusquedaEmail(e.target.value)} 
+                  className={styles.modalInput}
+                />
+                <button className={styles.saveBtn} onClick={buscarEquiposCliente} disabled={loadingTaller}>
+                  {loadingTaller ? 'Buscando...' : 'Buscar Equipos'}
+                </button>
+              </div>
+            </div>
+
+            {busquedaEmail && (
+              <div className={styles.tallerActions}>
+                <button className={styles.newBtn} onClick={() => setModalEquipo(true)}>
+                  + Registrar Nueva Máquina
+                </button>
+              </div>
+            )}
+
+            <div className={styles.equiposGrid}>
+              {equiposUsuario.map(eq => (
+                <div key={eq.id} className={styles.equipoCardAdmin}>
+                  <div className={styles.equipoHeaderAdmin}>
+                    <h4>{eq.marca} {eq.modelo} <small>({eq.tipo})</small></h4>
+                    <span className={styles.serieLabel}>S/N: {eq.serie}</span>
+                  </div>
+                  <p className={styles.specsText}>{eq.especificaciones}</p>
+                  <div className={styles.equipoFooterAdmin}>
+                    <button className={styles.editBtn} onClick={() => abrirHistorial(eq)}>Ver Historial</button>
+                    <button className={styles.saveBtn} onClick={() => { setEquipoSeleccionado(eq); setModalIntervencion(true); }}>
+                      Añadir Intervención
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </main>
 
+      {/* ─── MODALES TALLER TÉCNICO ─── */}
+      {modalEquipo && (
+        <div className={styles.modalOverlay} onClick={() => setModalEquipo(false)}>
+          <div className={styles.modal} onClick={e => e.stopPropagation()}>
+            <h2 className={styles.modalTitle}>Registrar Equipo para {busquedaEmail}</h2>
+            <div className={styles.modalGrid}>
+              <div className={styles.modalField}>
+                <label>Tipo</label>
+                <select 
+                  className={styles.modalInput} 
+                  value={nuevoEquipoForm.tipo} 
+                  onChange={e => setNuevoEquipoForm({...nuevoEquipoForm, tipo: e.target.value})}
+                >
+                  {TIPO_EQUIPO_OPTIONS.map(opt => <option key={opt} value={opt}>{opt}</option>)}
+                </select>
+              </div>
+              <div className={styles.modalField}><label>Marca</label><input className={styles.modalInput} value={nuevoEquipoForm.marca} onChange={e => setNuevoEquipoForm({...nuevoEquipoForm, marca: e.target.value})} /></div>
+              <div className={styles.modalField}><label>Modelo</label><input className={styles.modalInput} value={nuevoEquipoForm.modelo} onChange={e => setNuevoEquipoForm({...nuevoEquipoForm, modelo: e.target.value})} /></div>
+              <div className={styles.modalField}><label>N° Serie</label><input className={styles.modalInput} value={nuevoEquipoForm.serie} onChange={e => setNuevoEquipoForm({...nuevoEquipoForm, serie: e.target.value})} /></div>
+            </div>
+            <div className={styles.modalField}><label>Especificaciones (Hardware)</label><textarea className={styles.modalTextarea} rows={2} value={nuevoEquipoForm.especificaciones} onChange={e => setNuevoEquipoForm({...nuevoEquipoForm, especificaciones: e.target.value})} /></div>
+            <div className={styles.modalField}><label>Observaciones Estéticas</label><textarea className={styles.modalTextarea} rows={2} value={nuevoEquipoForm.observaciones} onChange={e => setNuevoEquipoForm({...nuevoEquipoForm, observaciones: e.target.value})} /></div>
+            <div className={styles.modalActions}>
+              <button className={styles.cancelBtn} onClick={() => setModalEquipo(false)}>Cancelar</button>
+              <button className={styles.saveBtn} onClick={handleGuardarEquipo}>Guardar Equipo</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {modalIntervencion && (
+        <div className={styles.modalOverlay} onClick={() => setModalIntervencion(false)}>
+          <div className={styles.modal} onClick={e => e.stopPropagation()}>
+            <h2 className={styles.modalTitle}>Nueva Intervención - {equipoSeleccionado?.marca}</h2>
+            <div className={styles.modalField}><label>Problema Reportado</label><textarea className={styles.modalTextarea} value={nuevaIntForm.problemaReportado} onChange={e => setNuevaIntForm({...nuevaIntForm, problemaReportado: e.target.value})} /></div>
+            <div className={styles.modalField}><label>Diagnóstico Real Técnico</label><textarea className={styles.modalTextarea} value={nuevaIntForm.diagnostico} onChange={e => setNuevaIntForm({...nuevaIntForm, diagnostico: e.target.value})} /></div>
+            <div className={styles.modalField}><label>Solución Aplicada</label><textarea className={styles.modalTextarea} value={nuevaIntForm.solucionAplicada} onChange={e => setNuevaIntForm({...nuevaIntForm, solucionAplicada: e.target.value})} /></div>
+            <div className={styles.modalGrid}>
+               <div className={styles.modalField}><label>Precio ($)</label><input type="number" className={styles.modalInput} value={nuevaIntForm.precio} onChange={e => setNuevaIntForm({...nuevaIntForm, precio: Number(e.target.value)})} /></div>
+               <div className={styles.modalField}><label>Garantía Legal</label><input className={styles.modalInput} value="6 MESES (Automático)" disabled /></div>
+            </div>
+            <div className={styles.modalActions}>
+              <button className={styles.cancelBtn} onClick={() => setModalIntervencion(false)}>Cancelar</button>
+              <button className={styles.saveBtn} onClick={handleGuardarIntervencion}>Finalizar Trabajo</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {modalHistorial && (
+        <div className={styles.modalOverlay} onClick={() => setModalHistorial(false)}>
+          <div className={`${styles.modal} ${styles.modalLarge}`} onClick={e => e.stopPropagation()}>
+            <h2 className={styles.modalTitle}>Historial Técnico: {equipoSeleccionado?.marca} {equipoSeleccionado?.modelo}</h2>
+            <div className={styles.historialList}>
+              {historialEquipo.length === 0 ? <p>No hay intervenciones registradas.</p> : historialEquipo.map(h => (
+                <div key={h.id} className={styles.historialItem}>
+                  <div className={styles.historialHeader}>
+                    <span>📅 {new Date(h.fecha).toLocaleDateString()}</span>
+                    <span className={styles.garantiaBadge}>🛡️ Garantía hasta: {new Date(h.garantiaHasta!).toLocaleDateString()}</span>
+                    <strong>${h.precio.toLocaleString()}</strong>
+                  </div>
+                  <p><strong>Problema:</strong> {h.problemaReportado}</p>
+                  <p><strong>Solución:</strong> {h.solucionAplicada}</p>
+                  <small>Técnico Responsable: {h.tecnicoResponsable}</small>
+                </div>
+              ))}
+            </div>
+            <div className={styles.modalActions}>
+              <button className={styles.saveBtn} onClick={() => setModalHistorial(false)}>Cerrar Historial</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ─── MODALES ORIGINALES PRODUCTOS/USUARIOS (SIN TOCAR) ─── */}
       {editando && (
         <div className={styles.modalOverlay} onClick={() => setEditando(null)}>
           <div className={styles.modal} onClick={e => e.stopPropagation()}>
@@ -476,8 +682,6 @@ function AdminDashboard() {
             <h2 className={styles.modalTitle}>{modalProducto === 'nuevo' ? 'Nuevo producto' : 'Editar producto'}</h2>
             <div className={styles.modalGrid}>
               <div className={styles.modalField}><label>Nombre *</label><input value={productoForm.nombre} onChange={e => setProductoForm({ ...productoForm, nombre: e.target.value })} className={styles.modalInput} /></div>
-              
-              {/* ─── SELECT DE CATEGORÍAS (Para evitar errores) ─── */}
               <div className={styles.modalField}>
                 <label>Categoría *</label>
                 <select 
@@ -492,7 +696,6 @@ function AdminDashboard() {
                   ))}
                 </select>
               </div>
-
               <div className={styles.modalField}><label>Precio (CLP) *</label><input type="number" value={productoForm.precio} onChange={e => setProductoForm({ ...productoForm, precio: Number(e.target.value) })} className={styles.modalInput} /></div>
               <div className={styles.modalField}><label>Stock *</label><input type="number" value={productoForm.stock} onChange={e => setProductoForm({ ...productoForm, stock: Number(e.target.value) })} className={styles.modalInput} /></div>
             </div>

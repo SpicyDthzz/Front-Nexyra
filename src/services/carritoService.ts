@@ -1,4 +1,4 @@
-const API_URL = 'http://localhost:8080/api'
+import api from './api';
 
 export interface CarritoItem {
   id: number
@@ -33,88 +33,38 @@ export interface Pedido {
   items: PedidoItem[]
 }
 
-function headers(token: string) {
-  return {
-    'Content-Type': 'application/json',
-    Authorization: `Bearer ${token}`,
-  }
-}
-
 // ─── Carrito ───
-export async function getCarrito(token: string): Promise<CarritoResponse> {
-  const res = await fetch(`${API_URL}/carrito`, { headers: headers(token) })
-  if (!res.ok) throw new Error('Error al obtener el carrito')
-  return res.json()
+export async function getCarrito(): Promise<CarritoResponse> {
+  const res = await api.get('/carrito');
+  return res.data;
 }
 
-export async function agregarAlCarrito(
-  token: string,
-  productoId: number,
-  cantidad: number = 1
-): Promise<CarritoResponse> {
-  const res = await fetch(`${API_URL}/carrito/agregar`, {
-    method: 'POST',
-    headers: headers(token),
-    body: JSON.stringify({ productoId, cantidad }),
-  })
-  if (!res.ok) {
-    const err = await res.text()
-    throw new Error(err || 'Error al agregar al carrito')
-  }
-  return res.json()
+export async function agregarAlCarrito(productoId: number, cantidad: number = 1): Promise<CarritoResponse> {
+  const res = await api.post('/carrito/agregar', { productoId, cantidad });
+  return res.data;
 }
 
-export async function actualizarCantidad(
-  token: string,
-  itemId: number,
-  cantidad: number
-): Promise<CarritoResponse> {
-  const res = await fetch(`${API_URL}/carrito/${itemId}`, {
-    method: 'PUT',
-    headers: headers(token),
-    body: JSON.stringify({ cantidad }),
-  })
-  if (!res.ok) throw new Error('Error al actualizar cantidad')
-  return res.json()
+export async function actualizarCantidad(itemId: number, cantidad: number): Promise<CarritoResponse> {
+  const res = await api.put(`/carrito/${itemId}`, { cantidad });
+  return res.data;
 }
 
-export async function eliminarDelCarrito(
-  token: string,
-  itemId: number
-): Promise<CarritoResponse> {
-  const res = await fetch(`${API_URL}/carrito/${itemId}`, {
-    method: 'DELETE',
-    headers: headers(token),
-  })
-  if (!res.ok) throw new Error('Error al eliminar del carrito')
-  return res.json()
+export async function eliminarDelCarrito(itemId: number): Promise<CarritoResponse> {
+  const res = await api.delete(`/carrito/${itemId}`);
+  return res.data;
 }
 
-export async function vaciarCarrito(token: string): Promise<void> {
-  const res = await fetch(`${API_URL}/carrito/vaciar`, {
-    method: 'DELETE',
-    headers: headers(token),
-  })
-  if (!res.ok) throw new Error('Error al vaciar el carrito')
-}
-
-export async function confirmarPedido(token: string): Promise<Pedido> {
-  const res = await fetch(`${API_URL}/pedidos/confirmar`, {
-    method: 'POST',
-    headers: headers(token),
-  })
-  if (!res.ok) {
-    const err = await res.text()
-    throw new Error(err || 'Error al confirmar el pedido')
-  }
-  return res.json()
+export async function vaciarCarrito(): Promise<void> {
+  await api.delete('/carrito/vaciar');
 }
 
 // ─── Pedidos ───
-export async function getMisPedidos(token: string): Promise<Pedido[]> {
-  const res = await fetch(`${API_URL}/pedidos/mis-pedidos`, {
-    headers: headers(token),
-  })
-  if (!res.ok) throw new Error('Error al obtener pedidos')
-  return res.json()
+export async function confirmarPedido(): Promise<Pedido> {
+  const res = await api.post('/pedidos/confirmar');
+  return res.data;
+}
+
+export async function getMisPedidos(): Promise<Pedido[]> {
+  const res = await api.get('/pedidos/mis-pedidos');
+  return res.data;
 }

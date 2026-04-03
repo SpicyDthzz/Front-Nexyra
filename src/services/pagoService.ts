@@ -1,4 +1,4 @@
-const API_URL = 'http://localhost:8080/api/pagos'
+import api from './api';
 
 export interface PagoRequest {
   numeroTarjeta: string
@@ -19,21 +19,7 @@ export interface PagoResponse {
   mensaje: string
 }
 
-export async function procesarPago(
-  token: string,
-  data: PagoRequest
-): Promise<PagoResponse> {
-  const res = await fetch(`${API_URL}/procesar`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify(data),
-  })
-  if (!res.ok) {
-    const err = await res.text()
-    throw new Error(err || 'Error al procesar el pago')
-  }
-  return res.json()
+export async function procesarPago(data: PagoRequest): Promise<PagoResponse> {
+  const res = await api.post('/pagos/procesar', data);
+  return res.data;
 }

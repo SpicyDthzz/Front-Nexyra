@@ -40,8 +40,6 @@ function Navbar() {
         Spicy<span className={styles.accent}>Techzz</span>
       </Link>
 
-      {/* Barra de búsqueda eliminada  */}
-
       <div className={styles.navRight}>
         <ul className={styles.navLinks}>
           {navLinks.map((link) => (
@@ -79,18 +77,26 @@ function Navbar() {
                     <span className={styles.dropdownEmail}>{usuario?.email}</span>
                   </div>
                   <div className={styles.dropdownDivider} />
+                  
                   <button className={styles.dropdownItem} onClick={() => { setMenuAbierto(false); navigateWithTransition(() => navigate('/perfil')) }}>
                     Mi perfil
                   </button>
+                  
                   <button className={styles.dropdownItem} onClick={() => { setMenuAbierto(false); navigateWithTransition(() => navigate('/carrito')) }}>
                     Mi carrito
                   </button>
+
+                  <button className={styles.dropdownItem} onClick={() => { setMenuAbierto(false); navigateWithTransition(() => navigate('/mis-equipos')) }}>
+                    Historial Técnico
+                  </button>
+
                   {isAdmin && (
                     <button className={styles.dropdownItemAdmin} onClick={() => { setMenuAbierto(false); navigateWithTransition(() => navigate('/admin')) }}>
                       Panel admin
                     </button>
                   )}
                   <div className={styles.dropdownDivider} />
+                  
                   <button className={styles.dropdownItemDanger} onClick={handleLogout}>
                     Cerrar sesión
                   </button>
@@ -100,6 +106,7 @@ function Navbar() {
           ) : (
             <div className={styles.authBtns}>
               <button className={styles.loginBtn} onClick={() => navigate('/login')}>Ingresar</button>
+              <button className={styles.registerBtn} onClick={() => navigate('/register')}>Registrarse</button>
             </div>
           )}
 
