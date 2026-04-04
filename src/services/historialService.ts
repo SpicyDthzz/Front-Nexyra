@@ -19,6 +19,7 @@ export interface Equipo {
   serie: string;
   especificaciones: string;
   observaciones?: string;
+  estado?: 'ACTIVO' | 'INACTIVO';
   historial?: Intervencion[];
 }
 
