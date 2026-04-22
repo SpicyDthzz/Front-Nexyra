@@ -6,20 +6,19 @@ import {
   actualizarCantidad,
   eliminarDelCarrito,
   vaciarCarrito,
-  confirmarPedido,
+
   type CarritoResponse,
 } from '../services/carritoService'
 import styles from '../styles/Carrito.module.css'
 
 function Carrito() {
   const navigate = useNavigate()
-  const { isAuthenticated } = useAuthStore() // Quitamos 'token'
+  const { isAuthenticated } = useAuthStore()
 
   const [carrito, setCarrito] = useState<CarritoResponse | null>(null)
   const [loading, setLoading] = useState(true)
-  const [confirmando, setConfirmando] = useState(false)
+  
   const [error, setError] = useState<string | null>(null)
-  const [exito, setExito] = useState<string | null>(null)
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -31,7 +30,7 @@ function Carrito() {
 
   const cargarCarrito = async () => {
     try {
-      const data = await getCarrito() // Llamada sin token
+      const data = await getCarrito()
       setCarrito(data)
     } catch {
       setError('Error al cargar el carrito')
@@ -43,7 +42,7 @@ function Carrito() {
   const handleCantidad = async (itemId: number, cantidad: number) => {
     setError(null)
     try {
-      const data = await actualizarCantidad(itemId, cantidad) // Llamada sin token
+      const data = await actualizarCantidad(itemId, cantidad)
       setCarrito(data)
     } catch (err: unknown) {
       if (err instanceof Error) setError(err.message)
@@ -53,7 +52,7 @@ function Carrito() {
   const handleEliminar = async (itemId: number) => {
     setError(null)
     try {
-      const data = await eliminarDelCarrito(itemId) // Llamada sin token
+      const data = await eliminarDelCarrito(itemId)
       setCarrito(data)
     } catch {
       setError('Error al eliminar el producto')
@@ -63,7 +62,7 @@ function Carrito() {
   const handleVaciar = async () => {
     if (!confirm('¿Vaciar todo el carrito?')) return
     try {
-      await vaciarCarrito() // Llamada sin token
+      await vaciarCarrito()
       setCarrito({ items: [], total: 0, totalItems: 0 })
     } catch {
       setError('Error al vaciar el carrito')
@@ -89,16 +88,8 @@ function Carrito() {
       </div>
 
       {error && <p className={styles.error}>{error}</p>}
-      {exito && (
-        <div className={styles.exito}>
-          <p>{exito}</p>
-          <button onClick={() => navigate('/mis-pedidos')} className={styles.verPedidosBtn}>
-            Ver mis pedidos →
-          </button>
-        </div>
-      )}
 
-      {!exito && (
+      {(
         carrito?.items.length === 0 ? (
           <div className={styles.empty}>
             <div className={styles.emptyIcon}>
