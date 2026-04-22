@@ -15,12 +15,9 @@ const Nosotros = () => {
             Fundado por <strong>SpicyDthzz y Orion</strong>, proximamente se completara este apartado.<strong> </strong> <strong></strong>
           </p>
           <div style={{ background: 'var(--dark2)', padding: '2.5rem', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border)' }}>
-            <h3 style={{ color: 'var(--white)', marginBottom: '1.2rem', fontFamily: 'var(--font-display)', fontSize: '1.5rem' }}>Misión y Visión</h3>
+            <h3 style={{ color: 'var(--white)', marginBottom: '1.2rem', fontFamily: 'var(--font-display)', fontSize: '1.5rem' }}>Objetivo</h3>
             <p style={{ marginBottom: '1rem' }}>
-              <strong>Misión:</strong> Proximamente.
-            </p>
-            <p>
-              <strong>Visión:</strong> Proximamente.
+              Nuestro objetivo es proveer soluciones de hardware en Santiago a través de un servicio técnico. Nos enfocamos en mejorar el rendimiento de cada equipo mediante ensamblados y mantenimientos preventivos, garantizando excelencia técnica y fiabilidad en cada proyecto que gestionamos.
             </p>
           </div>
         </div>

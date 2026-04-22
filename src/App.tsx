@@ -32,6 +32,7 @@ import AdminPedidos from './pages/AdminPedidos'
 import Privacidad from './pages/Privacidad'
 import Terminos from './pages/Terminos'
 import MisEquipos from './pages/MisEquipos';
+import EquiposMontados from './pages/EquiposMontados';
 
 // --- Vista de la página de inicio ---
 function LandingPage() {
@@ -74,6 +75,8 @@ function App() {
         <Route path="/centro-ayuda" element={<CentroAyuda />} />
         <Route path="/estado-envio" element={<EstadoEnvio />} />
         <Route path="/garantias" element={<Garantias />} />
+
+        <Route path="/equipos" element={<EquiposMontados />} />
         
         {/* Rutas Legales */}
         <Route path="/legal" element={<PrivacidadTerminos />} />

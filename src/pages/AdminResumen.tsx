@@ -11,11 +11,15 @@ interface AdminResumenProps {
   productos: number
 }
 
-const COLORS = ['#fbbf24', '#60a5fa', '#a78bfa', '#4ade80', '#f87171']
+// Colores modernos que hacen match con tu marca (Morado, Azul, Verde, Naranja, Rojo)
+const COLORS = ['#a855f7', '#3b82f6', '#10b981', '#f59e0b', '#ef4444']
 
-export default function AdminResumen({ pedidos, usuarios, productos }: AdminResumenProps) {
+export default function AdminResumen({ pedidos }: AdminResumenProps) {
   // Datos para gráfico de línea (ventas por día)
   const ventasPorDia = pedidos.reduce((acc, p) => {
+    // Si tienes pedidos cancelados, quizás quieras excluirlos sumando solo los completados
+    if (p.estado === 'CANCELADO') return acc;
+
     const fecha = new Date(p.fechaPedido).toLocaleDateString('es-CL')
     const existing = acc.find(v => v.fecha === fecha)
     if (existing) {
@@ -27,8 +31,7 @@ export default function AdminResumen({ pedidos, usuarios, productos }: AdminResu
     return acc
   }, [] as Array<{ fecha: string; total: number; cantidad: number }>)
 
-  // Calcular estadísticas
-  const totalVentas = pedidos.reduce((sum, p) => sum + p.total, 0)
+  // Calcular estadísticas para el gráfico de pastel
   const pedidosPorEstado = pedidos.reduce((acc, p) => {
     const estado = p.estado
     const existing = acc.find(e => e.name === estado)
@@ -40,91 +43,95 @@ export default function AdminResumen({ pedidos, usuarios, productos }: AdminResu
     return acc
   }, [] as Array<{ name: string; value: number }>)
 
+  // Estilos personalizados para los tooltips en modo oscuro
+  const tooltipStyle = {
+    backgroundColor: '#27272a',
+    borderColor: '#3f3f46',
+    color: '#fff',
+    borderRadius: '8px',
+    fontSize: '0.85rem'
+  }
+
   return (
-    <div className={styles.section}>
-      <h2>📊 Resumen General</h2>
+    <div className={styles.chartsGrid}>
+      
+      {/* ─── Gráfico Principal: Ventas por Día (Ancho Completo) ─── */}
+      <div className={styles.chartCardFull}>
+        <h3 className={styles.chartTitle}>Ventas por Día</h3>
+        <div className={styles.chartContainerFull}>
+          {ventasPorDia.length > 0 ? (
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={ventasPorDia} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="colorTotal" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#a855f7" stopOpacity={0.5} />
+                    <stop offset="95%" stopColor="#a855f7" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="#3f3f46" vertical={false} />
+                <XAxis dataKey="fecha" stroke="#a1a1aa" fontSize={12} tickLine={false} axisLine={false} />
+                <YAxis stroke="#a1a1aa" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(val) => `$${val.toLocaleString('es-CL')}`} />
+                <Tooltip contentStyle={tooltipStyle} itemStyle={{ color: '#a855f7' }} formatter={(value: any) => [`$${Number(value).toLocaleString('es-CL')}`, 'Ingresos']} />
+                <Area type="monotone" dataKey="total" name="Ingresos" stroke="#a855f7" strokeWidth={3} fillOpacity={1} fill="url(#colorTotal)" />
+              </AreaChart>
+            </ResponsiveContainer>
+          ) : (
+            <div className={styles.emptyChart}>No hay datos de ventas registradas aún.</div>
+          )}
+        </div>
+      </div>
 
-      {/* KPIs */}
-      <div className={styles.kpiContainer}>
-        <div className={styles.kpi}>
-          <h3>Usuarios</h3>
-          <p className={styles.numero}>{usuarios}</p>
-        </div>
-        <div className={styles.kpi}>
-          <h3>Productos</h3>
-          <p className={styles.numero}>{productos}</p>
-        </div>
-        <div className={styles.kpi}>
-          <h3>Pedidos Totales</h3>
-          <p className={styles.numero}>{pedidos.length}</p>
-        </div>
-        <div className={styles.kpi}>
-          <h3>Ventas Totales</h3>
-          <p className={styles.numero}>${totalVentas.toLocaleString('es-CL')}</p>
+      {/* ─── Gráfico Secundario: Cantidad de Pedidos (Mitad de ancho) ─── */}
+      <div className={styles.chartCardHalf}>
+        <h3 className={styles.chartTitle}>Volumen de Pedidos</h3>
+        <div className={styles.chartContainerHalf}>
+          {ventasPorDia.length > 0 ? (
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={ventasPorDia} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#3f3f46" vertical={false} />
+                <XAxis dataKey="fecha" stroke="#a1a1aa" fontSize={12} tickLine={false} axisLine={false} />
+                <YAxis stroke="#a1a1aa" fontSize={12} tickLine={false} axisLine={false} allowDecimals={false} />
+                <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'rgba(255,255,255,0.05)' }} itemStyle={{ color: '#3b82f6' }} />
+                <Bar dataKey="cantidad" name="Pedidos" fill="#3b82f6" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          ) : (
+            <div className={styles.emptyChart}>No hay pedidos registrados aún.</div>
+          )}
         </div>
       </div>
 
-      {/* Gráficos */}
-      <div className={styles.chartsContainer}>
-        {/* Gráfico de línea */}
-        <div className={styles.chart}>
-          <h3>Ventas por Día</h3>
-          <ResponsiveContainer width="100%" height={300}>
-            <AreaChart data={ventasPorDia}>
-              <defs>
-                <linearGradient id="colorTotal" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.8} />
-                  <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="fecha" />
-              <YAxis />
-              <Tooltip />
-              <Area type="monotone" dataKey="total" stroke="#3b82f6" fillOpacity={1} fill="url(#colorTotal)" />
-            </AreaChart>
-          </ResponsiveContainer>
-        </div>
-
-        {/* Gráfico de barras */}
-        <div className={styles.chart}>
-          <h3>Cantidad de Pedidos por Día</h3>
-          <ResponsiveContainer width="100%" height={300}>
-            <BarChart data={ventasPorDia}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="fecha" />
-              <YAxis />
-              <Tooltip />
-              <Bar dataKey="cantidad" fill="#ec4899" />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-
-        {/* Gráfico de pastel */}
-        <div className={styles.chart}>
-          <h3>Estado de Pedidos</h3>
-          <ResponsiveContainer width="100%" height={300}>
-            <PieChart>
-              <Pie
-                data={pedidosPorEstado}
-                cx="50%"
-                cy="50%"
-                labelLine={false}
-                label={({ name, value }) => `${name}: ${value}`}
-                outerRadius={80}
-                fill="#8884d8"
-                dataKey="value"
-              >
-                {pedidosPorEstado.map((_, index) => (
-                  <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                ))}
-              </Pie>
-              <Tooltip />
-              <Legend />
-            </PieChart>
-          </ResponsiveContainer>
+      {/* ─── Gráfico Terciario: Estado de los Pedidos (Mitad de ancho) ─── */}
+      <div className={styles.chartCardHalf}>
+        <h3 className={styles.chartTitle}>Distribución de Estados</h3>
+        <div className={styles.chartContainerHalf}>
+          {pedidosPorEstado.length > 0 ? (
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={pedidosPorEstado}
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={65}
+                  outerRadius={90}
+                  paddingAngle={5}
+                  dataKey="value"
+                  stroke="none"
+                >
+                  {pedidosPorEstado.map((_, index) => (
+                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                  ))}
+                </Pie>
+                <Tooltip contentStyle={tooltipStyle} />
+                <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '10px' }} />
+              </PieChart>
+            </ResponsiveContainer>
+          ) : (
+            <div className={styles.emptyChart}>No hay pedidos registrados aún.</div>
+          )}
         </div>
       </div>
+
     </div>
   )
 }

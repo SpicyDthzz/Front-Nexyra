@@ -37,6 +37,18 @@ function Hero() {
               <strong>Ver tienda →</strong>
             </Link>
           </div>
+
+          {/* NUEVA SECCIÓN: Equipos Montados */}
+          <div className={styles.extraActions}>
+            <Link to="/equipos" className={styles.btnTertiary}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className={styles.btnIcon}>
+                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+                <line x1="8" y1="21" x2="16" y2="21"/>
+                <line x1="12" y1="17" x2="12" y2="21"/>
+              </svg>
+              <strong>Explorar Equipos Montados</strong>
+            </Link>
+          </div>
         </div>
 
         {/* ─── Columna derecha ─── */}
@@ -66,9 +78,8 @@ function Hero() {
                 {[
                   { value: '50+', label: 'Trabajos' },
                   { value: '100%', label: 'Garantía' },
-                  
                 ].map((stat) => (
-                  <div key={stat.label} className={styles.stat}>
+                  <div key={stat.label} className={stat.label === 'Trabajos' ? styles.stat : styles.stat}>
                     <span className={styles.statVal}>{stat.value}</span>
                     <span className={styles.statLabel}>{stat.label}</span>
                   </div>

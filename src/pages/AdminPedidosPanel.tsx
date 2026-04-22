@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { updateEstadoPedido, type PedidoAdmin } from '../services/adminService'
-import styles from '../styles/AdminDashboard.module.css'
+import styles from '../styles/AdminPedidosPanel.module.css'
 
 interface AdminPedidosPanelProps {
   pedidos: PedidoAdmin[]
@@ -10,127 +10,128 @@ interface AdminPedidosPanelProps {
 
 const ESTADOS = ['PENDIENTE', 'CONFIRMADO', 'EN_PROCESO', 'ENTREGADO', 'CANCELADO']
 
-const estadoColor: Record<string, string> = {
-  PENDIENTE: styles.badgeWarn,
-  CONFIRMADO: styles.badgeBlue,
-  EN_PROCESO: styles.badgeAdmin,
-  ENTREGADO: styles.badgeActive,
-  CANCELADO: styles.badgeInactive,
-}
-
 const estadoLabel: Record<string, string> = {
-  PENDIENTE: 'Pendiente',
+  PENDIENTE:  'Pendiente',
   CONFIRMADO: 'Confirmado',
   EN_PROCESO: 'En proceso',
-  ENTREGADO: 'Entregado',
-  CANCELADO: 'Cancelado',
+  ENTREGADO:  'Entregado',
+  CANCELADO:  'Cancelado',
 }
 
+const estadoBadgeClass: Record<string, string> = {
+  PENDIENTE:  styles.badgePendiente,
+  CONFIRMADO: styles.badgeConfirmado,
+  EN_PROCESO: styles.badgeEnProceso,
+  ENTREGADO:  styles.badgeEntregado,
+  CANCELADO:  styles.badgeCancelado,
+}
+
+const ITEMS_POR_PAGINA = 10
+
 export default function AdminPedidosPanel({ pedidos, setPedidos, loading }: AdminPedidosPanelProps) {
-  const [pagePedidos, setPagePedidos] = useState(1)
-  const [pedidoExpandido, setPedidoExpandido] = useState<number | null>(null)
+  const [page, setPage] = useState(1)
+  const [expandido, setExpandido] = useState<number | null>(null)
 
-  const ITEMS_POR_PAGINA = 10
-  const pedidosPaginados = pedidos.slice(
-    (pagePedidos - 1) * ITEMS_POR_PAGINA,
-    pagePedidos * ITEMS_POR_PAGINA
-  )
-  const totalPages = Math.ceil(pedidos.length / ITEMS_POR_PAGINA)
+  const totalPages = Math.ceil(pedidos.length / ITEMS_POR_PAGINA) || 1
+  const paginados = pedidos.slice((page - 1) * ITEMS_POR_PAGINA, page * ITEMS_POR_PAGINA)
 
-  const handleActualizarEstado = async (pedidoId: number, nuevoEstado: string) => {
-    await updateEstadoPedido(pedidoId, nuevoEstado)
-    setPedidos(pedidos.map(p => p.id === pedidoId ? { ...p, estado: nuevoEstado } : p))
+  const handleEstado = async (id: number, estado: string) => {
+    const updated = await updateEstadoPedido(id, estado)
+    setPedidos(pedidos.map(p => p.id === updated.id ? { ...p, estado: updated.estado } : p))
+  }
+
+  const toggleExpandido = (id: number) => {
+    setExpandido(prev => prev === id ? null : id)
   }
 
   if (loading) return <div className={styles.loading}>Cargando pedidos...</div>
+  if (!pedidos.length) return <div className={styles.empty}>No hay pedidos registrados aún.</div>
 
   return (
-    <div className={styles.section}>
-      <h2>📋 Pedidos ({pedidos.length})</h2>
+    <div className={styles.wrapper}>
+      <div className={styles.list}>
+        {paginados.map(pedido => (
+          <div key={pedido.id} className={styles.card}>
 
-      <table className={styles.table}>
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Cliente</th>
-            <th>Total</th>
-            <th>Estado</th>
-            <th>Fecha</th>
-            <th>Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          {pedidosPaginados.map(p => (
-            <tr key={p.id}>
-              <td>#{p.id}</td>
-              <td>{p.usuarioNombre}</td>
-              <td>${p.total.toLocaleString('es-CL')}</td>
-              <td>
-                <select
-                  className={`${styles.badge} ${estadoColor[p.estado]}`}
-                  value={p.estado}
-                  onChange={e => handleActualizarEstado(p.id, e.target.value)}
-                >
-                  {ESTADOS.map(est => (
-                    <option key={est} value={est}>{estadoLabel[est]}</option>
-                  ))}
-                </select>
-              </td>
-              <td>{new Date(p.fechaPedido).toLocaleDateString('es-CL')}</td>
-              <td>
-                <button
-                  className={styles.btnInfo}
-                  onClick={() => setPedidoExpandido(pedidoExpandido === p.id ? null : p.id)}
-                >
-                  {pedidoExpandido === p.id ? 'Ocultar' : 'Ver'}
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+            {/* ─── Header clickable ─── */}
+            <div className={styles.cardHeader} onClick={() => toggleExpandido(pedido.id)}>
+              <div className={styles.cardLeft}>
+                <span className={styles.cardId}>Pedido #{pedido.id}</span>
+                <span className={styles.cardCliente}>
+                  {pedido.usuarioNombre} · {pedido.usuarioEmail}
+                </span>
+                <span className={styles.cardFecha}>
+                  {new Date(pedido.fechaPedido).toLocaleDateString('es-CL', {
+                    year: 'numeric', month: 'long', day: 'numeric'
+                  })}
+                </span>
+              </div>
+              <div className={styles.cardRight}>
+                <span className={`${styles.badge} ${estadoBadgeClass[pedido.estado] || styles.badgePendiente}`}>
+                  {estadoLabel[pedido.estado] || pedido.estado}
+                </span>
+                <span className={styles.cardTotal}>
+                  ${pedido.total.toLocaleString('es-CL')}
+                </span>
+                <span className={`${styles.chevron} ${expandido === pedido.id ? styles.chevronOpen : ''}`}>
+                  ▼
+                </span>
+              </div>
+            </div>
 
-      {/* Detalles del Pedido */}
-      {pedidoExpandido && (() => {
-        const pedido = pedidos.find(p => p.id === pedidoExpandido)
-        return pedido ? (
-          <div className={styles.expandedSection}>
-            <h3>Detalles del Pedido #{pedidoExpandido}</h3>
-            <table className={styles.tableSmall}>
-              <thead>
-                <tr>
-                  <th>Producto</th>
-                  <th>Cantidad</th>
-                  <th>Precio</th>
-                  <th>Subtotal</th>
-                </tr>
-              </thead>
-              <tbody>
-                {pedido.items.map((item, i) => (
-                  <tr key={i}>
-                    <td>{item.productoNombre}</td>
-                    <td>{item.cantidad}</td>
-                    <td>${item.precioUnitario.toLocaleString('es-CL')}</td>
-                    <td>${(item.cantidad * item.precioUnitario).toLocaleString('es-CL')}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            {/* ─── Body expandido ─── */}
+            {expandido === pedido.id && (
+              <div className={styles.cardBody}>
+
+                {/* Ítems */}
+                <div>
+                  <p className={styles.itemsTitle}>Productos del pedido</p>
+                  <div className={styles.items}>
+                    {pedido.items.map(item => (
+                      <div key={item.productoId} className={styles.item}>
+                        <span className={styles.itemNombre}>{item.productoNombre}</span>
+                        <span className={styles.itemCant}>x{item.cantidad}</span>
+                        <span className={styles.itemPrecio}>${item.precioUnitario.toLocaleString('es-CL')} c/u</span>
+                        <span className={styles.itemSubtotal}>${item.subtotal.toLocaleString('es-CL')}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Cambiar estado */}
+                <div className={styles.estadoSection}>
+                  <span className={styles.estadoLabel}>Cambiar estado</span>
+                  <div className={styles.estadoBtns}>
+                    {ESTADOS.map(est => (
+                      <button
+                        key={est}
+                        className={`${styles.estadoBtn} ${pedido.estado === est ? styles.estadoBtnActive : ''}`}
+                        onClick={() => handleEstado(pedido.id, est)}
+                        disabled={pedido.estado === est}
+                      >
+                        {estadoLabel[est]}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+              </div>
+            )}
           </div>
-        ) : null
-      })()}
-
-      <div className={styles.pagination}>
-        {Array.from({ length: totalPages }).map((_, i) => (
-          <button
-            key={i + 1}
-            className={pagePedidos === i + 1 ? styles.active : ''}
-            onClick={() => setPagePedidos(i + 1)}
-          >
-            {i + 1}
-          </button>
         ))}
       </div>
+
+      {pedidos.length > ITEMS_POR_PAGINA && (
+        <div className={styles.pagination}>
+          <button className={styles.pageBtn} disabled={page === 1} onClick={() => setPage(p => p - 1)}>
+            ← Anterior
+          </button>
+          <span className={styles.pageInfo}>Página {page} de {totalPages}</span>
+          <button className={styles.pageBtn} disabled={page === totalPages} onClick={() => setPage(p => p + 1)}>
+            Siguiente →
+          </button>
+        </div>
+      )}
     </div>
   )
 }

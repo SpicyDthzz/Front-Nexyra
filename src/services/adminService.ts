@@ -82,6 +82,19 @@ export async function getTodosPedidos(): Promise<PedidoAdmin[]> {
   return res.data;
 }
 
+export interface AdminResumen {
+  totalUsuarios: number
+  totalProductos: number
+  totalPedidos: number
+  pedidosPendientes: number
+  totalVentas: number
+}
+
+export async function getAdminResumen(): Promise<AdminResumen> {
+  const res = await api.get('/admin/resumen');
+  return res.data;
+}
+
 export async function updateEstadoPedido(id: number, estado: string): Promise<PedidoAdmin> {
   const res = await api.patch(`/pedidos/admin/${id}/estado`, { estado });
   return res.data;

@@ -4,6 +4,7 @@ import { useAuthStore } from '../lib/authStore'
 import { getProductos, buscarProductos, type Producto } from '../services/productoService'
 import { agregarAlCarrito } from '../services/carritoService'
 import { getResenasPorProducto, crearResena, type ResenaResponse } from '../services/resenaService'
+import { useNotificationStore } from '../lib/notificationStore' 
 import styles from '../styles/Tienda.module.css'
 
 function Estrellas({ calificacion, interactiva = false, onChange = () => {} }: { calificacion: number, interactiva?: boolean, onChange?: (val: number) => void }) {
@@ -52,18 +53,22 @@ function ProductoCard({ producto, onAgregar, onVerDetalle }: { producto: Product
 
 function Tienda() {
   const navigate = useNavigate()
-  const { isAuthenticated } = useAuthStore() // Quitamos token
+  const { isAuthenticated } = useAuthStore()
+  
+  const showNotification = useNotificationStore(state => state.showNotification)
+  const mensaje = useNotificationStore(state => state.mensaje)
+  const visible = useNotificationStore(state => state.visible)
 
   const [productos, setProductos] = useState<Producto[]>([])
   const [loading, setLoading] = useState(true)
   const [busqueda, setBusqueda] = useState('')
   const [categoriaActiva, setCategoriaActiva] = useState('Todos')
   
+  const [mostrarFiltros, setMostrarFiltros] = useState(false) 
   const [soloStock, setSoloStock] = useState(false)
   const [precioMax, setPrecioMax] = useState<number>(0)
   const [maxPosible, setMaxPosible] = useState<number>(0)
 
-  const [feedback, setFeedback] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const [productoSeleccionado, setProductoSeleccionado] = useState<Producto | null>(null)
@@ -116,6 +121,7 @@ function Tienda() {
     })
   }, [productos, categoriaActiva, soloStock, precioMax])
 
+  // --- CORRECCIÓN: Quitamos mostrarFiltros para que los títulos NO desaparezcan ---
   const productosAgrupados = useMemo(() => {
     if (categoriaActiva !== 'Todos' || busqueda !== '' || soloStock || (precioMax > 0 && precioMax < maxPosible)) return null
     const grupos: Record<string, Producto[]> = {}
@@ -137,9 +143,8 @@ function Tienda() {
   const handleAgregar = async (productoId: number) => {
     if (!isAuthenticated) return navigate('/login')
     try {
-      await agregarAlCarrito(productoId, 1) // Sin token
-      setFeedback('¡Agregado al carrito!')
-      setTimeout(() => setFeedback(null), 2500)
+      await agregarAlCarrito(productoId, 1)
+      showNotification('¡Agregado al carrito!')
     } catch (err: any) {
       setError(err.message)
       setTimeout(() => setError(null), 3000)
@@ -160,10 +165,9 @@ function Tienda() {
     if (!productoSeleccionado || miCalificacion === 0) return
     setEnviandoResena(true)
     try {
-      const nueva = await crearResena({ productoId: productoSeleccionado.id, calificacion: miCalificacion, comentario: miComentario }) // Sin token
+      const nueva = await crearResena({ productoId: productoSeleccionado.id, calificacion: miCalificacion, comentario: miComentario })
       setResenas([nueva, ...resenas])
-      setMiCalificacion(0); setMiComentario(''); setFeedback('¡Reseña enviada!')
-      setTimeout(() => setFeedback(null), 2500)
+      setMiCalificacion(0); setMiComentario(''); showNotification('¡Reseña enviada!')
     } catch (err: any) {
       setError(err.message)
       setTimeout(() => setError(null), 3000)
@@ -177,6 +181,11 @@ function Tienda() {
 
   return (
     <div className={styles.page}>
+      <div 
+        className={`${styles.sidebarOverlay} ${mostrarFiltros ? styles.overlayVisible : ''}`}
+        onClick={() => setMostrarFiltros(false)}
+      />
+
       <header className={styles.header}>
         <Link to="/" className={styles.logo}>Spicy<span className={styles.accent}>Techzz</span></Link>
         <div className={styles.searchBar}>
@@ -184,14 +193,24 @@ function Tienda() {
           <input type="text" placeholder="¿Qué buscas hoy?" value={busqueda} onChange={e => setBusqueda(e.target.value)} className={styles.searchInput} />
         </div>
         <div className={styles.headerActions}>
-          <Link to="/carrito" className={styles.carritoBtn}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-            Carrito
-          </Link>
+          <div className={styles.cartWrapper}>
+            <Link to="/carrito" className={styles.carritoBtn}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+              Carrito
+            </Link>
+            
+            {visible && (
+              <div className={styles.cartTooltip}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="#4ade80" strokeWidth={2.5} className={styles.tooltipIcon}>
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+                <span>{mensaje}</span>
+              </div>
+            )}
+          </div>
         </div>
       </header>
 
-      {feedback && <div className={styles.feedback}>{feedback}</div>}
       {error && <div className={styles.errorMsg}>{error}</div>}
 
       <div className={styles.container}>
@@ -200,9 +219,24 @@ function Tienda() {
             <p className={styles.sectionTag}>Tienda Oficial</p>
             <h1 className={styles.title}>Nuestros Componentes</h1>
           </div>
+          
+          <button 
+            className={`${styles.filterToggle} ${mostrarFiltros ? styles.filterActive : ''}`}
+            onClick={() => setMostrarFiltros(!mostrarFiltros)}
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+              <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+            </svg>
+            {mostrarFiltros ? 'Ocultar Filtros' : 'Filtros y Categorías'}
+          </button>
         </div>
 
-        <div className={styles.filtrosBar}>
+        <div className={`${styles.filtrosBar} ${mostrarFiltros ? styles.filtrosVisible : ''}`}>
+          <div className={styles.sidebarHeader}>
+            <h2 className={styles.sidebarTitle}>Filtros</h2>
+            <button className={styles.closeSidebarBtn} onClick={() => setMostrarFiltros(false)}>✕</button>
+          </div>
+
           <div className={styles.categorias}>
             {categoriasDisponibles.map(cat => (
               <button key={cat} className={`${styles.catBtn} ${categoriaActiva === cat ? styles.catActivo : ''}`} onClick={() => setCategoriaActiva(cat)}>
@@ -243,15 +277,7 @@ function Tienda() {
                 ) : (
                   <div className={styles.noResults}>
                     <p>No hay productos que coincidan con los filtros.</p>
-                    <button 
-                      className={styles.resetBtn}
-                      onClick={() => {
-                        setCategoriaActiva('Todos');
-                        setPrecioMax(maxPosible);
-                        setSoloStock(false);
-                        setBusqueda('');
-                      }}
-                    >
+                    <button className={styles.resetBtn} onClick={() => { setCategoriaActiva('Todos'); setPrecioMax(maxPosible); setSoloStock(false); setBusqueda(''); }}>
                       Limpiar todos los filtros
                     </button>
                   </div>

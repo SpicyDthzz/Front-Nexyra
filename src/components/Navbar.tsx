@@ -2,6 +2,7 @@ import { useNavigate, Link } from 'react-router-dom'
 import { useState, useRef, useEffect } from 'react'
 import { useAuthStore } from '../lib/authStore'
 import { usePageTransition } from '../lib/usePageTransition'
+import { useNotificationStore } from '../lib/notificationStore' 
 import styles from '../styles/Navbar.module.css'
 
 const navLinks = [
@@ -15,6 +16,11 @@ function Navbar() {
   const navigate = useNavigate()
   const { isAuthenticated, usuario, isAdmin, logout } = useAuthStore()
   const { navigateWithTransition } = usePageTransition()
+  
+  // Usamos selectores individuales para mayor estabilidad
+  const mensaje = useNotificationStore((state) => state.mensaje)
+  const visible = useNotificationStore((state) => state.visible)
+  
   const [menuAbierto, setMenuAbierto] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
 
@@ -110,11 +116,23 @@ function Navbar() {
             </div>
           )}
 
-          <button className={styles.iconBtn} aria-label="Carrito" onClick={() => navigate('/carrito')}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" /><line x1="3" y1="6" x2="21" y2="6" /><path d="M16 10a4 4 0 0 1-8 0" />
-            </svg>
-          </button>
+          {/* CONTENEDOR DEL CARRITO CON LA NOTIFICACIÓN ANCLADA ABAJO */}
+          <div className={styles.cartWrapper}>
+            <button className={styles.iconBtn} aria-label="Carrito" onClick={() => navigate('/carrito')}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" /><line x1="3" y1="6" x2="21" y2="6" /><path d="M16 10a4 4 0 0 1-8 0" />
+              </svg>
+            </button>
+            
+            {visible && (
+              <div className={styles.cartTooltip}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="#4ade80" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" className={styles.tooltipIcon}>
+                   <polyline points="20 6 9 17 4 12" />
+                </svg>
+                <span>{mensaje}</span>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </nav>

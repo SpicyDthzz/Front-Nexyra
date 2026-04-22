@@ -4,7 +4,8 @@ import {
   type Equipo, type Intervencion
 } from '../services/historialService'
 import { type UsuarioAdmin } from '../services/adminService'
-import styles from '../styles/AdminDashboard.module.css'
+// ¡OJO ACÁ! Cambiamos la ruta para usar el nuevo archivo CSS
+import styles from '../styles/AdminTaller.module.css'
 
 interface AdminTallerProps {
   usuarios: UsuarioAdmin[]
@@ -31,7 +32,8 @@ export default function AdminTaller({ usuarios }: AdminTallerProps) {
     problemaReportado: '', diagnostico: '', solucionAplicada: '', precio: 0, tecnicoResponsable: ''
   })
 
-  const buscarEquiposCliente = async () => {
+  const buscarEquiposCliente = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault(); // Por si se envía con Enter
     if (!busquedaEmail) return
     setLoadingTaller(true)
     setError(null)
@@ -90,151 +92,163 @@ export default function AdminTaller({ usuarios }: AdminTallerProps) {
   }
 
   return (
-    <div className={styles.section}>
-      <h2>🔧 Taller Técnico</h2>
-
-      <div className={styles.tallerSearch}>
-        <input
-          type="email"
-          placeholder="Ingresa email del cliente..."
-          value={busquedaEmail}
-          onChange={e => setBusquedaEmail(e.target.value)}
-          className={styles.input}
-        />
-        <button className={styles.btnSuccess} onClick={buscarEquiposCliente} disabled={loadingTaller}>
-          {loadingTaller ? 'Buscando...' : 'Buscar Equipos'}
-        </button>
+    <div className={styles.tallerWrapper}>
+      
+      {/* TARJETA DEL BUSCADOR */}
+      <div className={styles.searchCard}>
+        <div className={styles.searchHeader}>
+          <h3>🛠️ Panel de Taller Técnico</h3>
+        </div>
+        
+        <form className={styles.searchForm} onSubmit={buscarEquiposCliente}>
+          <input
+            type="email"
+            placeholder="Ingresa email del cliente para buscar equipos..."
+            value={busquedaEmail}
+            onChange={e => setBusquedaEmail(e.target.value)}
+            className={styles.searchInput}
+          />
+          <button type="submit" className={styles.btnPrimary} disabled={loadingTaller}>
+            {loadingTaller ? 'Buscando...' : 'Buscar Equipos'}
+          </button>
+        </form>
       </div>
 
       {error && <div className={styles.error}>{error}</div>}
 
+      {/* GRID DE EQUIPOS DEL CLIENTE */}
       {busquedaEmail && equiposUsuario.length > 0 && (
         <>
-          <button className={styles.btnPrimary} onClick={() => setModalEquipo(true)}>
-            + Registrar Nuevo Equipo
-          </button>
+          <div className={styles.headerActions}>
+            <h3 style={{ margin: 0, fontSize: '1.2rem' }}>Equipos Registrados</h3>
+            <button className={styles.btnPrimary} onClick={() => setModalEquipo(true)}>
+              + Registrar Nuevo Equipo
+            </button>
+          </div>
 
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th>Tipo</th>
-                <th>Marca</th>
-                <th>Modelo</th>
-                <th>Serie</th>
-                <th>Estado</th>
-                <th>Acciones</th>
-              </tr>
-            </thead>
-            <tbody>
-              {equiposUsuario.map(eq => (
-                <tr key={eq.id}>
-                  <td>{eq.tipo}</td>
-                  <td>{eq.marca}</td>
-                  <td>{eq.modelo}</td>
-                  <td>{eq.serie}</td>
-                  <td>
-                    <span className={eq.estado === 'ACTIVO' ? styles.badgeActive : styles.badgeInactive}>
-                      {eq.estado}
-                    </span>
-                  </td>
-                  <td className={styles.actions}>
-                    <button className={styles.btnInfo} onClick={() => abrirHistorial(eq)}>Ver Historial</button>
-                    <button className={styles.btnWarning} onClick={() => {
-                      setEquipoSeleccionado(eq)
-                      setModalIntervencion(true)
-                    }}>
-                      + Intervención
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className={styles.equiposGrid}>
+            {equiposUsuario.map(eq => (
+              <div key={eq.id} className={styles.equipoCard}>
+                <div className={styles.equipoHeader}>
+                  <div>
+                    <h4>{eq.marca} {eq.modelo}</h4>
+                    <span className={styles.serieLabel}>SN: {eq.serie} | TIPO: {eq.tipo}</span>
+                  </div>
+                  <span className={eq.estado === 'ACTIVO' ? styles.badgeActive : styles.badgeInactive}>
+                    {eq.estado}
+                  </span>
+                </div>
+                
+                <div className={styles.specsBox}>
+                  <strong>Especificaciones:</strong> {eq.especificaciones || 'No especificadas'} <br/><br/>
+                  <strong>Observaciones:</strong> {eq.observaciones || 'Ninguna'}
+                </div>
+                
+                <div className={styles.equipoActions}>
+                  <button className={styles.btnAction} onClick={() => abrirHistorial(eq)}>
+                    Ver Historial
+                  </button>
+                  <button className={styles.btnActionWarn} onClick={() => {
+                    setEquipoSeleccionado(eq)
+                    setModalIntervencion(true)
+                  }}>
+                    + Intervención
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
         </>
       )}
 
-      {/* Modal Nuevo Equipo */}
+      {/* MODAL NUEVO EQUIPO */}
       {modalEquipo && (
-        <div className={styles.modal}>
+        <div className={styles.modalOverlay}>
           <div className={styles.modalContent}>
             <h3>Registrar Nuevo Equipo</h3>
 
             <select
               value={nuevoEquipoForm.tipo}
               onChange={e => setNuevoEquipoForm({ ...nuevoEquipoForm, tipo: e.target.value })}
-              className={styles.input}
+              className={styles.modalInput}
             >
               {TIPO_EQUIPO_OPTIONS.map(tipo => (
                 <option key={tipo} value={tipo}>{tipo}</option>
               ))}
             </select>
 
-            <input type="text" placeholder="Marca" value={nuevoEquipoForm.marca} onChange={e => setNuevoEquipoForm({ ...nuevoEquipoForm, marca: e.target.value })} className={styles.input} />
-            <input type="text" placeholder="Modelo" value={nuevoEquipoForm.modelo} onChange={e => setNuevoEquipoForm({ ...nuevoEquipoForm, modelo: e.target.value })} className={styles.input} />
-            <input type="text" placeholder="Serie/Número" value={nuevoEquipoForm.serie} onChange={e => setNuevoEquipoForm({ ...nuevoEquipoForm, serie: e.target.value })} className={styles.input} />
-            <textarea placeholder="Especificaciones" value={nuevoEquipoForm.especificaciones} onChange={e => setNuevoEquipoForm({ ...nuevoEquipoForm, especificaciones: e.target.value })} className={styles.input} rows={2} />
-            <textarea placeholder="Observaciones" value={nuevoEquipoForm.observaciones} onChange={e => setNuevoEquipoForm({ ...nuevoEquipoForm, observaciones: e.target.value })} className={styles.input} rows={2} />
+            <input type="text" placeholder="Marca" value={nuevoEquipoForm.marca} onChange={e => setNuevoEquipoForm({ ...nuevoEquipoForm, marca: e.target.value })} className={styles.modalInput} />
+            <input type="text" placeholder="Modelo" value={nuevoEquipoForm.modelo} onChange={e => setNuevoEquipoForm({ ...nuevoEquipoForm, modelo: e.target.value })} className={styles.modalInput} />
+            <input type="text" placeholder="Serie/Número" value={nuevoEquipoForm.serie} onChange={e => setNuevoEquipoForm({ ...nuevoEquipoForm, serie: e.target.value })} className={styles.modalInput} />
+            <textarea placeholder="Especificaciones" value={nuevoEquipoForm.especificaciones} onChange={e => setNuevoEquipoForm({ ...nuevoEquipoForm, especificaciones: e.target.value })} className={styles.modalInput} rows={2} />
+            <textarea placeholder="Observaciones" value={nuevoEquipoForm.observaciones} onChange={e => setNuevoEquipoForm({ ...nuevoEquipoForm, observaciones: e.target.value })} className={styles.modalInput} rows={2} />
 
             <div className={styles.modalActions}>
-              <button className={styles.btnSuccess} onClick={handleGuardarEquipo}>Guardar</button>
               <button className={styles.btnCancel} onClick={() => setModalEquipo(false)}>Cancelar</button>
+              <button className={styles.btnPrimary} onClick={handleGuardarEquipo}>Guardar Equipo</button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Modal Intervención */}
+      {/* MODAL INTERVENCIÓN */}
       {modalIntervencion && equipoSeleccionado && (
-        <div className={styles.modal}>
+        <div className={styles.modalOverlay}>
           <div className={styles.modalContent}>
-            <h3>Registrar Intervención - {equipoSeleccionado.marca} {equipoSeleccionado.modelo}</h3>
+            <h3>Intervención - {equipoSeleccionado.marca} {equipoSeleccionado.modelo}</h3>
 
-            <textarea placeholder="Problema Reportado" value={nuevaIntForm.problemaReportado} onChange={e => setNuevaIntForm({ ...nuevaIntForm, problemaReportado: e.target.value })} className={styles.input} rows={2} />
-            <textarea placeholder="Diagnóstico" value={nuevaIntForm.diagnostico} onChange={e => setNuevaIntForm({ ...nuevaIntForm, diagnostico: e.target.value })} className={styles.input} rows={2} />
-            <textarea placeholder="Solución Aplicada" value={nuevaIntForm.solucionAplicada} onChange={e => setNuevaIntForm({ ...nuevaIntForm, solucionAplicada: e.target.value })} className={styles.input} rows={2} />
-            <input type="number" placeholder="Precio de Servicios" value={nuevaIntForm.precio} onChange={e => setNuevaIntForm({ ...nuevaIntForm, precio: parseFloat(e.target.value) })} className={styles.input} />
-            <input type="text" placeholder="Técnico Responsable" value={nuevaIntForm.tecnicoResponsable} onChange={e => setNuevaIntForm({ ...nuevaIntForm, tecnicoResponsable: e.target.value })} className={styles.input} />
+            <textarea placeholder="Problema Reportado" value={nuevaIntForm.problemaReportado} onChange={e => setNuevaIntForm({ ...nuevaIntForm, problemaReportado: e.target.value })} className={styles.modalInput} rows={2} />
+            <textarea placeholder="Diagnóstico" value={nuevaIntForm.diagnostico} onChange={e => setNuevaIntForm({ ...nuevaIntForm, diagnostico: e.target.value })} className={styles.modalInput} rows={2} />
+            <textarea placeholder="Solución Aplicada" value={nuevaIntForm.solucionAplicada} onChange={e => setNuevaIntForm({ ...nuevaIntForm, solucionAplicada: e.target.value })} className={styles.modalInput} rows={2} />
+            <input type="number" placeholder="Precio de Servicios ($)" value={nuevaIntForm.precio || ''} onChange={e => setNuevaIntForm({ ...nuevaIntForm, precio: parseFloat(e.target.value) || 0 })} className={styles.modalInput} />
+            <input type="text" placeholder="Técnico Responsable" value={nuevaIntForm.tecnicoResponsable} onChange={e => setNuevaIntForm({ ...nuevaIntForm, tecnicoResponsable: e.target.value })} className={styles.modalInput} />
 
             <div className={styles.modalActions}>
-              <button className={styles.btnSuccess} onClick={handleGuardarIntervencion}>Guardar</button>
               <button className={styles.btnCancel} onClick={() => setModalIntervencion(false)}>Cancelar</button>
+              <button className={styles.btnPrimary} onClick={handleGuardarIntervencion}>Guardar Registro</button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Modal Historial */}
+      {/* MODAL HISTORIAL */}
       {modalHistorial && equipoSeleccionado && (
-        <div className={styles.modal}>
-          <div className={styles.modalContent}>
+        <div className={styles.modalOverlay}>
+          <div className={styles.modalContent} style={{ maxWidth: '700px' }}>
             <h3>Historial - {equipoSeleccionado.marca} {equipoSeleccionado.modelo}</h3>
 
             {historialEquipo.length > 0 ? (
-              <table className={styles.tableSmall}>
-                <thead>
-                  <tr>
-                    <th>Fecha</th>
-                    <th>Problema</th>
-                    <th>Solución</th>
-                    <th>Precio</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {historialEquipo.map((int, i) => (
-                    <tr key={i}>
-                      <td>{new Date(int.fecha).toLocaleDateString('es-CL')}</td>
-                      <td>{int.problemaReportado}</td>
-                      <td>{int.solucionAplicada}</td>
-                      <td>${int.precio.toLocaleString('es-CL')}</td>
+              <div style={{ overflowX: 'auto' }}>
+                <table className={styles.tableSmall}>
+                  <thead>
+                    <tr>
+                      <th>Fecha</th>
+                      <th>Problema</th>
+                      <th>Solución</th>
+                      <th>Precio</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {historialEquipo.map((int, i) => (
+                      <tr key={i}>
+                        <td>{new Date(int.fecha).toLocaleDateString('es-CL')}</td>
+                        <td>{int.problemaReportado}</td>
+                        <td>{int.solucionAplicada}</td>
+                        <td style={{ color: 'var(--purple-light)', fontWeight: 'bold' }}>
+                          ${int.precio.toLocaleString('es-CL')}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             ) : (
-              <p>Sin intervenciones registradas</p>
+              <p style={{ color: 'var(--gray)' }}>Este equipo no tiene intervenciones previas registradas.</p>
             )}
 
-            <button className={styles.btnCancel} onClick={() => setModalHistorial(false)}>Cerrar</button>
+            <div className={styles.modalActions}>
+              <button className={styles.btnCancel} onClick={() => setModalHistorial(false)}>Cerrar Ventana</button>
+            </div>
           </div>
         </div>
       )}

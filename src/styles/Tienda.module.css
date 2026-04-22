@@ -304,3 +304,324 @@
   .grid { grid-template-columns: 1fr; }
   .relGrid { grid-template-columns: 1fr; }
 }
+.filterToggle {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: var(--dark2);
+  border: 1px solid var(--border);
+  color: var(--gray);
+  padding: 0.6rem 1.2rem;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 1rem;
+}
+
+.filterToggle:hover, .filterActive {
+  background: var(--purple-bg);
+  border-color: var(--purple);
+  color: var(--white);
+}
+
+.filterToggle svg { width: 15px; height: 15px; }
+
+.filtrosBar {
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  background: var(--dark2);
+  border-radius: var(--radius-lg);
+  border: 1px solid transparent;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  margin-bottom: 0;
+  padding: 0 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.filtrosVisible {
+  max-height: 500px; /* Ajusta según el contenido */
+  opacity: 1;
+  border-color: var(--border);
+  margin-bottom: 2.5rem;
+  padding: 1.5rem;
+}
+/* Posicionamiento para la notificación del carrito en la cabecera local */
+.cartWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.cartTooltip {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  background: #18181b;
+  border: 1px solid var(--purple-border);
+  padding: 0.6rem 0.9rem;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+  z-index: 9999;
+  white-space: nowrap;
+  animation: tooltipIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cartTooltip::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  right: 14px;
+  width: 10px;
+  height: 10px;
+  background: #18181b;
+  border-left: 1px solid var(--purple-border);
+  border-top: 1px solid var(--purple-border);
+  transform: rotate(45deg);
+}
+
+.tooltipIcon { width: 14px; height: 14px; }
+.cartTooltip span { font-size: 0.8rem; color: #4ade80; font-weight: 600; }
+
+@keyframes tooltipIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Posicionamiento para la notificación del carrito en la cabecera local */
+.cartWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.cartTooltip {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  background: #18181b;
+  border: 1px solid var(--purple-border);
+  padding: 0.6rem 0.9rem;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+  z-index: 9999;
+  white-space: nowrap;
+  animation: tooltipIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cartTooltip::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  right: 14px;
+  width: 10px;
+  height: 10px;
+  background: #18181b;
+  border-left: 1px solid var(--purple-border);
+  border-top: 1px solid var(--purple-border);
+  transform: rotate(45deg);
+}
+
+.tooltipIcon { width: 14px; height: 14px; }
+.cartTooltip span { font-size: 0.8rem; color: #4ade80; font-weight: 600; }
+
+@keyframes tooltipIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Estilos corregidos para las tarjetas relacionadas */
+.relCard {
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.75rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.relCard:hover {
+  border-color: var(--purple);
+  background: var(--purple-bg);
+}
+/* --- SIDEBAR DE FILTROS A LA IZQUIERDA (LIMITADO) --- */
+
+.sidebarOverlay {
+  position: fixed;
+  top: 73px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 140;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+  backdrop-filter: blur(2px);
+}
+
+.overlayVisible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.filtrosBar {
+  position: fixed;
+  top: 73px;      /* Se queda justo debajo del header de SpicyTechzz */
+  bottom: 0;      /* ¡NUEVO! Esto hace que llegue hasta el puro final de la pantalla */
+  left: -350px;   /* Escondido por defecto */
+  width: 350px;
+  background: #0c0c0e; /* Color sólido para que no se vea transparente lo de atrás */
+  border-right: 1px solid var(--border);
+  padding: 2.5rem 1.5rem !important;
+  z-index: 150;   /* Por debajo del header pero encima del contenido */
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2rem !important;
+  transition: left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow-y: auto; /* Si hay muchos filtros, permite hacer scroll interno */
+  border-radius: 0 !important;
+}
+
+.filtrosVisible {
+  left: 0;
+  opacity: 1 !important;
+  /* IMPORTANTE: Hemos borrado el max-height: 500px de aquí */
+}
+
+.sidebarHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.sidebarTitle { font-family: var(--font-display); font-size: 1.25rem; color: var(--white); }
+.closeSidebarBtn { background: transparent; border: none; color: var(--gray); font-size: 1.2rem; cursor: pointer; }
+
+.categorias {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.6rem !important;
+}
+
+.catBtn {
+  width: 100%;
+  text-align: left;
+  padding: 0.8rem 1.2rem !important;
+  border-radius: 8px !important;
+}
+
+.filtrosExtras {
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 1.5rem !important;
+  border-top: 1px solid var(--border) !important;
+  padding-top: 1.5rem !important;
+}
+
+.precioFiltro {
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  gap: 0.8rem !important;
+}
+
+.rangeInput { width: 100%; }
+/* --- SIDEBAR FINAL (LLEGA AL PISO) --- */
+
+.sidebarOverlay {
+  position: fixed;
+  top: 73px;      /* Debajo de SpicyTechzz */
+  left: 0;
+  right: 0;
+  bottom: 0;      /* Hasta el final */
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 140;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+  backdrop-filter: blur(2px);
+}
+
+.overlayVisible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.filtrosBar {
+  position: fixed;
+  top: 73px;      /* Debajo del header */
+  bottom: 0;      /* ¡ESTA ES LA LÍNEA CLAVE! Llega al final */
+  left: -350px;   /* Escondido */
+  width: 350px;
+  background: #0c0c0e; /* Color sólido y oscuro */
+  border-right: 1px solid var(--border);
+  padding: 2.5rem 1.5rem !important;
+  z-index: 150;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2rem !important;
+  transition: left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow-y: auto;
+  border-radius: 0 !important;
+  max-height: none !important; /* Quitamos cualquier límite de altura previo */
+  margin-bottom: 0 !important;
+}
+
+.filtrosVisible {
+  left: 0;
+  opacity: 1 !important;
+  max-height: none !important; /* Asegura que no se corte al abrir */
+}
+
+.sidebarHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.sidebarTitle { font-family: var(--font-display); font-size: 1.25rem; color: var(--white); }
+.closeSidebarBtn { background: transparent; border: none; color: var(--gray); font-size: 1.2rem; cursor: pointer; }
+
+.categorias {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.6rem !important;
+}
+
+.catBtn {
+  width: 100%;
+  text-align: left;
+  padding: 0.8rem 1.2rem !important;
+  border-radius: 8px !important;
+}
+
+.filtrosExtras {
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 1.5rem !important;
+  border-top: 1px solid var(--border) !important;
+  padding-top: 1.5rem !important;
+}
+
+.precioFiltro {
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  gap: 0.8rem !important;
+}
+
+.rangeInput { width: 100%; }
