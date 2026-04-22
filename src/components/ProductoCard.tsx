@@ -1,6 +1,5 @@
 // 1. Corregimos el import de tipo para "verbatimModuleSyntax"
 import type { Producto } from '../services/productoService';
-import { useNotificationStore } from '../lib/notificationStore';
 import styles from '../styles/ProductoCard.module.css';
 
 interface Props {
@@ -10,7 +9,7 @@ interface Props {
 const ProductoCard = ({ producto }: Props) => {
   // 2. Ajustamos el acceso al store. 
   // Si 'mostrarNotificacion' falla, usa el estado directamente como en tu Navbar.
-  const visible = useNotificationStore((state) => state.visible);
+  
 
   const handleVerDetalles = () => {
     console.log(`Viendo detalles de: ${producto.nombre}`);

@@ -51,7 +51,6 @@ function AdminDashboard() {
   const soloEquipos = productos.filter(p => p.categoria?.startsWith('EQUIPO_'))
   const soloComponentes = productos.filter(p => !p.categoria?.startsWith('EQUIPO_'))
 
-  const totalStock = productos.reduce((acc, p) => acc + p.stock, 0)
   const pedidosPendientes = resumen?.pedidosPendientes ?? pedidos.filter(p => p.estado === 'PENDIENTE').length
   const totalVentas = resumen?.totalVentas ?? pedidos
     .filter(p => p.estado !== 'CANCELADO')

@@ -73,7 +73,7 @@ function Tienda() {
 
   const [productoSeleccionado, setProductoSeleccionado] = useState<Producto | null>(null)
   const [resenas, setResenas] = useState<ResenaResponse[]>([])
-  const [loadingResenas, setLoadingResenas] = useState(false)
+  const [, setLoadingResenas] = useState(false)
   const [miCalificacion, setMiCalificacion] = useState(0)
   const [miComentario, setMiComentario] = useState('')
   const [enviandoResena, setEnviandoResena] = useState(false)

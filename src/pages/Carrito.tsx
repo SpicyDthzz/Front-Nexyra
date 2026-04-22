@@ -70,20 +70,6 @@ function Carrito() {
     }
   }
 
-  const handleConfirmar = async () => {
-    setConfirmando(true)
-    setError(null)
-    try {
-      const pedido = await confirmarPedido() // Llamada sin token
-      setCarrito({ items: [], total: 0, totalItems: 0 })
-      setExito(`¡Pedido #${pedido.id} confirmado! Total: $${pedido.total.toLocaleString('es-CL')}`)
-    } catch (err: unknown) {
-      if (err instanceof Error) setError(err.message)
-    } finally {
-      setConfirmando(false)
-    }
-  }
-
   const formatPrecio = (precio: number) =>
     `$${precio.toLocaleString('es-CL')}`
 
