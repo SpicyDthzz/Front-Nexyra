@@ -1,30 +1,28 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { useAuthStore } from '../lib/authStore'
+import { useAuthStore } from '@/shared/store/authStore'
+import { useConfirm } from '../hooks/useConfirm'
 import {
   getCarrito,
   actualizarCantidad,
   eliminarDelCarrito,
   vaciarCarrito,
-
   type CarritoResponse,
 } from '../services/carritoService'
+import Navbar from '../components/Navbar'
 import styles from '../styles/Carrito.module.css'
 
 function Carrito() {
   const navigate = useNavigate()
-  const { isAuthenticated } = useAuthStore()
+  // Traemos el estado de autenticación solo para ocultar botones exclusivos de usuarios
+  const { isAuthenticated } = useAuthStore() 
 
   const [carrito, setCarrito] = useState<CarritoResponse | null>(null)
   const [loading, setLoading] = useState(true)
-  
   const [error, setError] = useState<string | null>(null)
+  const { confirm, ConfirmModal } = useConfirm()
 
   useEffect(() => {
-    if (!isAuthenticated) {
-      navigate('/login')
-      return
-    }
     cargarCarrito()
   }, [])
 
@@ -60,7 +58,8 @@ function Carrito() {
   }
 
   const handleVaciar = async () => {
-    if (!confirm('¿Vaciar todo el carrito?')) return
+    const ok = await confirm('Se eliminarán todos los productos del carrito.', { title: '¿Vaciar carrito?', danger: false })
+    if (!ok) return
     try {
       await vaciarCarrito()
       setCarrito({ items: [], total: 0, totalItems: 0 })
@@ -75,140 +74,139 @@ function Carrito() {
   if (loading) return <div className={styles.loading}>Cargando carrito...</div>
 
   return (
-    <div className={styles.page}>
-      {/* ─── Header ─── */}
-      <div className={styles.header}>
-        <div className={styles.headerLeft}>
-          <Link to="/" className={styles.logo}>
-            Spicy<span className={styles.accent}>Techzz</span>
-          </Link>
-          <h1 className={styles.title}>Mi carrito</h1>
-        </div>
-        <Link to="/" className={styles.backBtn}>← Seguir comprando</Link>
-      </div>
+    <div className={styles.wrapper}>
+      {ConfirmModal}
+      <Navbar />
 
-      {error && <p className={styles.error}>{error}</p>}
+      <div className={styles.page}>
+        <h1 className={styles.pageTitle}>Mi carrito</h1>
 
-      {(
-        carrito?.items.length === 0 ? (
-          <div className={styles.empty}>
-            <div className={styles.emptyIcon}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
-                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
-                <line x1="3" y1="6" x2="21" y2="6"/>
-                <path d="M16 10a4 4 0 0 1-8 0"/>
-              </svg>
-            </div>
-            <h2>Tu carrito está vacío</h2>
-            <p>Agrega productos desde la tienda para comenzar</p>
-            <Link to="/" className={styles.shopBtn}>Ir a la tienda</Link>
-          </div>
-        ) : (
-          <div className={styles.content}>
-            {/* ─── Lista de items ─── */}
-            <div className={styles.items}>
-              <div className={styles.itemsHeader}>
-                <span>{carrito?.totalItems} producto{(carrito?.totalItems ?? 0) > 1 ? 's' : ''}</span>
-                <button className={styles.vaciarBtn} onClick={handleVaciar}>
-                  Vaciar carrito
-                </button>
+        {error && <p className={styles.error}>{error}</p>}
+
+        {(
+          !carrito || carrito.items.length === 0 ? (
+            <div className={styles.empty}>
+              <div className={styles.emptyIcon}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+                  <line x1="3" y1="6" x2="21" y2="6"/>
+                  <path d="M16 10a4 4 0 0 1-8 0"/>
+                </svg>
               </div>
-
-              {carrito?.items.map((item) => (
-                <div key={item.id} className={styles.item}>
-                  <div className={styles.itemImg}>
-                    {item.productoImagen ? (
-                      <img src={item.productoImagen} alt={item.productoNombre} />
-                    ) : (
-                      <div className={styles.imgPlaceholder}>
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
-                          <rect x="3" y="3" width="18" height="18" rx="2"/>
-                          <circle cx="8.5" cy="8.5" r="1.5"/>
-                          <polyline points="21 15 16 10 5 21"/>
-                        </svg>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className={styles.itemInfo}>
-                    <h3 className={styles.itemNombre}>{item.productoNombre}</h3>
-                    <p className={styles.itemPrecio}>{formatPrecio(item.precioUnitario)} c/u</p>
-                    <p className={styles.itemStock}>
-                      {item.stockDisponible > 0
-                        ? `${item.stockDisponible} disponibles`
-                        : 'Sin stock'}
-                    </p>
-                  </div>
-
-                  <div className={styles.itemCantidad}>
-                    <button
-                      className={styles.cantBtn}
-                      onClick={() => handleCantidad(item.id, item.cantidad - 1)}
-                      disabled={item.cantidad <= 1}
-                    >−</button>
-                    <span className={styles.cantNum}>{item.cantidad}</span>
-                    <button
-                      className={styles.cantBtn}
-                      onClick={() => handleCantidad(item.id, item.cantidad + 1)}
-                      disabled={item.cantidad >= item.stockDisponible}
-                    >+</button>
-                  </div>
-
-                  <div className={styles.itemSubtotal}>
-                    {formatPrecio(item.subtotal)}
-                  </div>
-
-                  <button
-                    className={styles.deleteBtn}
-                    onClick={() => handleEliminar(item.id)}
-                    aria-label="Eliminar"
-                  >
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-                      <polyline points="3 6 5 6 21 6"/>
-                      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
-                      <path d="M10 11v6M14 11v6"/>
-                      <path d="M9 6V4h6v2"/>
-                    </svg>
+              <h2>Tu carrito está vacío</h2>
+              <p>Agrega productos desde la tienda para comenzar</p>
+              <Link to="/tienda" className={styles.shopBtn}>Ir a la tienda</Link>
+            </div>
+          ) : (
+            <div className={styles.content}>
+              {/* ─── Lista de items (Tu diseño original) ─── */}
+              <div className={styles.items}>
+                <div className={styles.itemsHeader}>
+                  <span>{carrito.totalItems} producto{carrito.totalItems > 1 ? 's' : ''}</span>
+                  <button className={styles.vaciarBtn} onClick={handleVaciar}>
+                    Vaciar carrito
                   </button>
                 </div>
-              ))}
-            </div>
 
-            {/* ─── Resumen ─── */}
-            <div className={styles.resumen}>
-              <h2 className={styles.resumenTitle}>Resumen del pedido</h2>
+                {carrito.items.map((item) => (
+                  <div key={item.id} className={styles.item}>
+                    <div className={styles.itemImg}>
+                      {item.productoImagen ? (
+                        <img src={item.productoImagen} alt={item.productoNombre} />
+                      ) : (
+                        <div className={styles.imgPlaceholder}>
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2"/>
+                            <circle cx="8.5" cy="8.5" r="1.5"/>
+                            <polyline points="21 15 16 10 5 21"/>
+                          </svg>
+                        </div>
+                      )}
+                    </div>
 
-              <div className={styles.resumenRows}>
-                <div className={styles.resumenRow}>
-                  <span>Subtotal ({carrito?.totalItems} items)</span>
-                  <span>{formatPrecio(carrito?.total ?? 0)}</span>
-                </div>
-                <div className={styles.resumenRow}>
-                  <span>Envío</span>
-                  <span className={styles.gratis}>Gratis</span>
-                </div>
+                    <div className={styles.itemInfo}>
+                      <h3 className={styles.itemNombre}>{item.productoNombre}</h3>
+                      <p className={styles.itemPrecio}>{formatPrecio(item.precioUnitario)} c/u</p>
+                      <p className={styles.itemStock}>
+                        {item.stockDisponible > 0
+                          ? `${item.stockDisponible} disponibles`
+                          : 'Sin stock'}
+                      </p>
+                    </div>
+
+                    <div className={styles.itemCantidad}>
+                      <button
+                        className={styles.cantBtn}
+                        onClick={() => handleCantidad(item.id, item.cantidad - 1)}
+                        disabled={item.cantidad <= 1}
+                      >−</button>
+                      <span className={styles.cantNum}>{item.cantidad}</span>
+                      <button
+                        className={styles.cantBtn}
+                        onClick={() => handleCantidad(item.id, item.cantidad + 1)}
+                        disabled={item.cantidad >= item.stockDisponible}
+                      >+</button>
+                    </div>
+
+                    <div className={styles.itemSubtotal}>
+                      {formatPrecio(item.subtotal)}
+                    </div>
+
+                    <button
+                      className={styles.deleteBtn}
+                      onClick={() => handleEliminar(item.id)}
+                      aria-label="Eliminar"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+                        <polyline points="3 6 5 6 21 6"/>
+                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                        <path d="M10 11v6M14 11v6"/>
+                        <path d="M9 6V4h6v2"/>
+                      </svg>
+                    </button>
+                  </div>
+                ))}
               </div>
 
-              <div className={styles.resumenTotal}>
-                <span>Total</span>
-                <span>{formatPrecio(carrito?.total ?? 0)}</span>
+              {/* ─── Resumen (Tu diseño original) ─── */}
+              <div className={styles.resumen}>
+                <h2 className={styles.resumenTitle}>Resumen del pedido</h2>
+
+                <div className={styles.resumenRows}>
+                  <div className={styles.resumenRow}>
+                    <span>Subtotal ({carrito.totalItems} items)</span>
+                    <span>{formatPrecio(carrito.total)}</span>
+                  </div>
+                  <div className={styles.resumenRow}>
+                    <span>Envío</span>
+                    <span className={styles.gratis}>Gratis</span>
+                  </div>
+                </div>
+
+                <div className={styles.resumenTotal}>
+                  <span>Total</span>
+                  <span>{formatPrecio(carrito.total)}</span>
+                </div>
+
+                <button
+                  className={styles.confirmarBtn}
+                  onClick={() => navigate('/pago')}
+                  disabled={(carrito.items.length === 0)}
+                >
+                  Ir a pagar →
+                </button>
+
+                {/* Si no está logueado, ocultamos este link para no mandarlo al login sin querer */}
+                {isAuthenticated && (
+                  <Link to="/mis-pedidos" className={styles.historialLink}>
+                    Ver historial de pedidos →
+                  </Link>
+                )}
               </div>
-
-              <button
-                className={styles.confirmarBtn}
-                onClick={() => navigate('/pago')}
-                disabled={(carrito?.items.length === 0)}
-              >
-                Ir a pagar →
-              </button>
-
-              <Link to="/mis-pedidos" className={styles.historialLink}>
-                Ver historial de pedidos →
-              </Link>
             </div>
-          </div>
-        )
-      )}
+          )
+        )}
+      </div>
     </div>
   )
 }

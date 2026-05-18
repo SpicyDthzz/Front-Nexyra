@@ -1,0 +1,514 @@
+/* ─── Wrapper ─── */
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  animation: fadeIn 0.3s ease-out;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* ─── Card ─── */
+.card {
+  background: var(--dark2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+
+.cardNuevo {
+  border-color: var(--purple-border);
+}
+
+.card:hover {
+  border-color: var(--purple-border);
+}
+
+/* ─── Header ─── */
+.cardHeader {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--purple-bg);
+  border: 1px solid var(--purple-border);
+  color: var(--purple-light);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.avatarLeido {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: var(--border);
+  color: var(--gray);
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.nombre {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+/* ─── Badges de estado ─── */
+.estadoBadge {
+  font-size: 0.6rem;
+  font-weight: 700;
+  padding: 0.15rem 0.55rem;
+  border-radius: 100px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.badgeNuevo {
+  background: var(--purple-bg);
+  color: var(--purple-light);
+  border: 1px solid var(--purple-border);
+}
+
+.badgeVisto {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--gray);
+  border: 1px solid var(--border);
+}
+
+.badgeRespondido {
+  background: rgba(34, 197, 94, 0.1);
+  color: #4ade80;
+  border: 1px solid rgba(34, 197, 94, 0.2);
+}
+
+.email {
+  font-size: 0.76rem;
+  color: var(--gray);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
+.ticketNum {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--purple-light);
+  letter-spacing: 0.04em;
+}
+
+.tipoLabel {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.2rem 0.65rem;
+  border-radius: 100px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--gray);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.fecha {
+  font-size: 0.75rem;
+  color: var(--gray);
+  white-space: nowrap;
+}
+
+.chevron {
+  font-size: 0.65rem;
+  color: var(--gray);
+  transition: transform 0.2s;
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+/* ─── Body ─── */
+.cardBody {
+  border-top: 1px solid var(--border);
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 0.75rem;
+}
+
+.dataItem {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.dataLabel {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gray);
+  margin: 0;
+}
+
+.dataValue {
+  font-size: 0.875rem;
+  color: var(--white);
+}
+
+.descripcionBox {
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem 1rem;
+  font-size: 0.875rem;
+  color: var(--white);
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.respuestaBox {
+  background: rgba(34, 197, 94, 0.05);
+  border: 1px solid rgba(34, 197, 94, 0.15);
+  border-left: 3px solid rgba(34, 197, 94, 0.4);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem 1rem;
+  font-size: 0.875rem;
+  color: var(--white);
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+/* ─── Acciones ─── */
+.cardActions {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.btnVisto {
+  background: transparent;
+  color: var(--gray);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.45rem 1rem;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btnVisto:hover {
+  color: var(--white);
+  border-color: var(--purple-border);
+}
+
+.btnResponder {
+  background: var(--purple-bg);
+  color: var(--purple-light);
+  border: 1px solid var(--purple-border);
+  border-radius: var(--radius-sm);
+  padding: 0.45rem 1rem;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btnResponder:hover {
+  background: rgba(168, 85, 247, 0.2);
+}
+
+.badgeRespondidoText {
+  font-size: 0.8rem;
+  color: #4ade80;
+}
+
+/* ─── Área de respuesta ─── */
+.replyArea {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  border-top: 1px solid var(--border);
+  padding-top: 1rem;
+}
+
+.replyInput {
+  background: var(--dark3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem 1rem;
+  color: var(--white);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  outline: none;
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  transition: border-color 0.2s;
+  line-height: 1.5;
+}
+
+.replyInput:focus {
+  border-color: var(--purple-light);
+}
+
+.replyActions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.replyHint {
+  font-size: 0.78rem;
+  color: var(--gray);
+}
+
+.replyHint strong {
+  color: var(--white);
+}
+
+.btnEnviar {
+  background: var(--purple);
+  color: var(--white);
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 1.25rem;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.btnEnviar:hover:not(:disabled) {
+  background: var(--purple2);
+}
+
+.btnEnviar:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ─── Loading / Empty ─── */
+.loading {
+  text-align: center;
+  color: var(--gray);
+  padding: 3rem;
+  font-size: 0.9rem;
+}
+
+.empty {
+  text-align: center;
+  color: var(--gray);
+  padding: 3rem;
+  font-size: 0.9rem;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-lg);
+}
+
+/* ─── Grupo por usuario ─── */
+.grupoCard {
+  background: var(--dark2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+
+.grupoCard:hover {
+  border-color: var(--purple-border);
+}
+
+.grupoHeader {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+.grupoAvatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--purple-bg);
+  border: 1px solid var(--purple-border);
+  color: var(--purple-light);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.grupoInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.grupoNombre {
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--white);
+}
+
+.grupoEmail {
+  font-size: 0.76rem;
+  color: var(--gray);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.grupoMeta {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-shrink: 0;
+}
+
+.grupoCount {
+  font-size: 0.78rem;
+  color: var(--gray);
+}
+
+.grupoBadgeNuevo {
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 0.15rem 0.55rem;
+  border-radius: 100px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: var(--purple-bg);
+  color: var(--purple-light);
+  border: 1px solid var(--purple-border);
+}
+
+.grupoBody {
+  border-top: 1px solid var(--border);
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  background: rgba(0,0,0,0.15);
+}
+
+/* ─── Botón eliminar ─── */
+.btnEliminar {
+  background: transparent;
+  color: #f87171;
+  border: 1px solid rgba(248, 113, 113, 0.25);
+  border-radius: var(--radius-sm);
+  padding: 0.45rem 0.9rem;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btnEliminar:hover {
+  background: rgba(248, 113, 113, 0.08);
+  border-color: rgba(248, 113, 113, 0.5);
+}
+
+.confirmDelete {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+
+.confirmText {
+  font-size: 0.8rem;
+  color: #f87171;
+}
+
+.btnConfirmEliminar {
+  background: rgba(248, 113, 113, 0.15);
+  color: #f87171;
+  border: 1px solid rgba(248, 113, 113, 0.4);
+  border-radius: var(--radius-sm);
+  padding: 0.35rem 0.75rem;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btnConfirmEliminar:hover:not(:disabled) {
+  background: rgba(248, 113, 113, 0.25);
+}
+
+.btnConfirmEliminar:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btnCancelarEliminar {
+  background: transparent;
+  color: var(--gray);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.35rem 0.75rem;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btnCancelarEliminar:hover {
+  color: var(--white);
+  border-color: var(--purple-border);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}

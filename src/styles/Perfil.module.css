@@ -394,6 +394,149 @@
 .badge_red    { background: rgba(248,113,113,0.1); color: #f87171; border: 1px solid rgba(248,113,113,0.2); }
 .badge_gray   { background: rgba(255,255,255,0.05); color: var(--gray); border: 1px solid var(--border); }
 
+/* ─── Direcciones ─── */
+.sectionHeaderRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.sectionHeaderRow h2 { margin: 0; }
+.sectionHeaderRow p  { margin: 0.25rem 0 0; }
+
+.dirList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.dirCard {
+  background: var(--dark2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.1rem 1.25rem;
+  transition: border-color 0.2s;
+}
+
+.dirCardPrincipal {
+  border-color: var(--purple-border);
+}
+
+.dirCardHeader {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.35rem;
+}
+
+.dirAlias {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.dirBadge {
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 0.15rem 0.55rem;
+  border-radius: 100px;
+  background: var(--purple-bg);
+  color: var(--purple-light);
+  border: 1px solid var(--purple-border);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.dirCalle {
+  font-size: 0.88rem;
+  color: var(--white);
+  margin: 0 0 0.2rem;
+}
+
+.dirMeta {
+  font-size: 0.78rem;
+  color: var(--gray);
+  margin: 0 0 0.85rem;
+}
+
+.dirActions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.dirBtnSecondary {
+  font-size: 0.78rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  color: var(--gray);
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.dirBtnSecondary:hover {
+  border-color: var(--purple-border);
+  color: var(--purple-light);
+}
+
+.dirBtnDanger {
+  font-size: 0.78rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: rgba(248,113,113,0.06);
+  border: 1px solid rgba(248,113,113,0.15);
+  color: #f87171;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.dirBtnDanger:hover { background: rgba(248,113,113,0.12); }
+
+/* Modal de dirección */
+.dirModalBackdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(4px);
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.dirModal {
+  background: var(--dark2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+  width: 100%;
+  max-width: 480px;
+}
+
+.dirModalTitle {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin: 0 0 1.5rem;
+}
+
+.dirFormRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.dirModalBtns {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+  margin-top: 0.5rem;
+}
+
 /* ─── Responsive ─── */
 @media (max-width: 900px) {
   .container { grid-template-columns: 1fr; padding: 1.5rem 1rem; }

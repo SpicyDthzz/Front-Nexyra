@@ -465,3 +465,107 @@
   from { opacity: 0; transform: translateY(6px); }
   to   { opacity: 1; transform: translateY(0); }
 }
+/* ─── Contenedor de Imágenes (Principal vs Galería) ─── */
+.modalImageGrid {
+  display: grid;
+  grid-template-columns: 180px 1fr; /* Columna fija para principal, resto para galería */
+  gap: 1.5rem;
+  margin-top: 1rem;
+  align-items: start;
+}
+
+/* ─── Estilos de la Galería ─── */
+.galeriaContainer {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 1rem;
+  min-height: 140px;
+}
+
+.galeriaGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(85px, 1fr)); /* Miniaturas automáticas */
+  gap: 0.75rem;
+}
+
+.galeriaItem {
+  position: relative;
+  aspect-ratio: 1 / 1; /* Mantiene las fotos siempre cuadradas */
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #000;
+  transition: transform 0.2s ease;
+}
+
+.galeriaItem:hover {
+  transform: scale(1.03);
+}
+
+.galeriaItem img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* ESTO ES LO MÁS IMPORTANTE: evita que la imagen sea gigante */
+}
+
+/* ─── Botón para quitar fotos de la galería ─── */
+.btnRemoveGal {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  background: rgba(239, 68, 68, 0.9); /* Rojo SpicyTechzz */
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  cursor: pointer;
+  z-index: 2;
+  transition: all 0.2s;
+}
+
+.btnRemoveGal:hover {
+  background: #ef4444;
+  transform: scale(1.1);
+}
+
+/* ─── Botón "+" para agregar más fotos ─── */
+.btnAddGal {
+  aspect-ratio: 1 / 1;
+  background: rgba(255, 255, 255, 0.04);
+  border: 2px dashed rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  color: #a855f7; /* Púrpura de la marca */
+  font-size: 1.8rem;
+  font-weight: 300;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.btnAddGal:hover {
+  background: rgba(168, 85, 247, 0.1);
+  border-color: #a855f7;
+  color: #c084fc;
+}
+
+/* Ajuste para que la imagen principal no se rompa */
+.imageUploader {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.imagePreview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

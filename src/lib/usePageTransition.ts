@@ -12,14 +12,8 @@ export const useTransitionStore = create<TransitionState>((set) => ({
 
 // ─── Helper para navegar con transición ───
 export function usePageTransition() {
-  const setLoading = useTransitionStore((s) => s.setLoading)
-
   const navigateWithTransition = (callback: () => void) => {
-    setLoading(true)
-    setTimeout(() => {
-      callback()
-      setLoading(false)
-    }, 600)
+    callback()
   }
 
   return { navigateWithTransition }

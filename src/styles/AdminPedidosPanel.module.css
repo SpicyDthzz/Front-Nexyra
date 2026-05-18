@@ -122,6 +122,12 @@
   border: 1px solid rgba(34, 197, 94, 0.2);
 }
 
+.badgeEnviado {
+  background: rgba(6, 182, 212, 0.1);
+  color: #22d3ee;
+  border: 1px solid rgba(6, 182, 212, 0.2);
+}
+
 .badgeCancelado {
   background: rgba(248, 113, 113, 0.1);
   color: #f87171;
@@ -292,7 +298,256 @@
   border-radius: var(--radius-lg);
 }
 
+/* ─── Timeline ─── */
+.timeline {
+  display: flex;
+  align-items: flex-start;
+  padding: 1.25rem 1rem 1rem;
+  background: rgba(255,255,255,0.01);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+}
+
+.timelineStep {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  position: relative;
+  min-width: 60px;
+}
+
+.timelineStep:not(:first-child)::before {
+  content: '';
+  position: absolute;
+  top: 13px;
+  right: 50%;
+  width: 100%;
+  height: 2px;
+  background: var(--border);
+  z-index: 0;
+  transition: background 0.4s;
+}
+
+.timelineStepDone:not(:first-child)::before,
+.timelineStepCurrent:not(:first-child)::before {
+  background: var(--purple);
+}
+
+.timelineDot {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.65rem;
+  font-weight: 700;
+  z-index: 1;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.timelineDotDone {
+  background: var(--purple);
+  color: #fff;
+  border: 2px solid var(--purple);
+}
+
+.timelineDotCurrent {
+  background: var(--purple-bg);
+  color: var(--purple-light);
+  border: 2px solid var(--purple-light);
+  box-shadow: 0 0 0 4px rgba(168, 85, 247, 0.12);
+}
+
+.timelineDotFuture {
+  background: transparent;
+  color: var(--gray);
+  border: 2px solid var(--border);
+}
+
+.timelineLabel {
+  margin-top: 0.4rem;
+  font-size: 0.6rem;
+  text-align: center;
+  line-height: 1.3;
+  padding: 0 0.2rem;
+}
+
+.timelineLabelDone    { color: var(--purple-light); }
+.timelineLabelCurrent { color: var(--white); font-weight: 700; }
+.timelineLabelFuture  { color: var(--gray); }
+
+.timelineCancelado {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1rem;
+  background: rgba(248,113,113,0.08);
+  border: 1px solid rgba(248,113,113,0.2);
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #f87171;
+}
+
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(6px); }
   to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── Vista agrupada por cliente ─── */
+.clienteList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.clienteCard {
+  background: var(--dark2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+
+.clienteCardOpen {
+  border-color: var(--purple-border);
+}
+
+.clienteCard:hover {
+  border-color: var(--purple-border);
+}
+
+.clienteHeader {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+.clienteAvatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--purple-bg);
+  border: 1px solid var(--purple-border);
+  color: var(--purple-light);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.clienteInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.clienteNombre {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.clienteEmail {
+  font-size: 0.76rem;
+  color: var(--gray);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.clienteInvitadoBadge {
+  font-size: 0.6rem;
+  font-weight: 700;
+  padding: 0.15rem 0.5rem;
+  border-radius: 100px;
+  background: rgba(59,130,246,0.1);
+  color: #60a5fa;
+  border: 1px solid rgba(59,130,246,0.2);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.clienteMeta {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-shrink: 0;
+}
+
+.clienteOrderCount {
+  font-size: 0.75rem;
+  color: var(--gray);
+  white-space: nowrap;
+}
+
+.clienteTotalGastado {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--purple-light);
+}
+
+/* ─── Pedidos dentro del cliente ─── */
+.clientePedidos {
+  border-top: 1px solid var(--border);
+  background: rgba(0,0,0,0.15);
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.pedidoSubCard {
+  background: var(--dark2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+
+.pedidoSubCard:hover {
+  border-color: var(--purple-border);
+}
+
+.pedidoSubHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.85rem 1.25rem;
+  cursor: pointer;
+  gap: 1rem;
+  user-select: none;
+}
+
+.pedidoSubLeft {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.pedidoSubId {
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: var(--white);
+}
+
+.pedidoSubFecha {
+  font-size: 0.73rem;
+  color: var(--gray);
 }

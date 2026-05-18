@@ -1,21 +1,22 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useAuthStore } from '../lib/authStore'
+import { useAuthStore } from '@/shared/store/authStore'
 import {
   getUsuarios, getProductosAdmin, getTodosPedidos, getAdminResumen,
   type UsuarioAdmin, type ProductoAdmin, type PedidoAdmin, type AdminResumen as AdminResumenData,
 } from '../services/adminService'
+import { getMensajes, type ContactoMensaje } from '../services/contactoService'
 
 import AdminResumen from './AdminResumen'
 import AdminUsuarios from './AdminUsuarios'
 import AdminProductos from './AdminProductos'
 import AdminPedidosPanel from './AdminPedidosPanel'
 import AdminTaller from './AdminTaller'
+import AdminContacto from './AdminContacto'
 
 import styles from '../styles/AdminDashboard.module.css'
 
-// Seccion: Añadimos 'equipos' a la unión de tipos
-type Seccion = 'resumen' | 'usuarios' | 'productos' | 'equipos' | 'pedidos' | 'taller'
+type Seccion = 'resumen' | 'usuarios' | 'productos' | 'equipos' | 'pedidos' | 'taller' | 'contacto'
 
 function AdminDashboard() {
   const navigate = useNavigate()
@@ -29,9 +30,12 @@ function AdminDashboard() {
   const [pedidos, setPedidos] = useState<PedidoAdmin[]>([])
   const [resumen, setResumen] = useState<AdminResumenData | null>(null)
 
+  const [mensajes, setMensajes] = useState<ContactoMensaje[]>([])
+
   const [loadingUsuarios, setLoadingUsuarios] = useState(true)
   const [loadingProductos, setLoadingProductos] = useState(true)
   const [loadingPedidos, setLoadingPedidos] = useState(true)
+  const [loadingMensajes, setLoadingMensajes] = useState(true)
 
   // ─── Carga inicial ───
   useEffect(() => {
@@ -39,6 +43,7 @@ function AdminDashboard() {
     getProductosAdmin().then(setProductos).finally(() => setLoadingProductos(false))
     getTodosPedidos().then(setPedidos).finally(() => setLoadingPedidos(false))
     getAdminResumen().then(setResumen).catch(() => {})
+    getMensajes().then(setMensajes).catch(() => {}).finally(() => setLoadingMensajes(false))
   }, [])
 
   const handleLogout = () => { logout(); navigate('/') }
@@ -56,13 +61,16 @@ function AdminDashboard() {
     .filter(p => p.estado !== 'CANCELADO')
     .reduce((acc, p) => acc + p.total, 0)
 
+  const mensajesNoLeidos = mensajes.filter(m => m.estado === 'NUEVO').length
+
   const tituloSeccion: Record<Seccion, string> = {
     resumen:   'Dashboard General',
     usuarios:  'Gestión de usuarios',
     productos: 'Gestión de productos',
-    equipos:   'Gestión de Equipos Armados', // Nuevo título
+    equipos:   'Gestión de Equipos Armados',
     pedidos:   'Gestión de pedidos',
     taller:    'Taller Técnico',
+    contacto:  'Mensajes de Contacto',
   }
 
   return (
@@ -134,6 +142,18 @@ function AdminDashboard() {
               <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
             </svg>
             Taller Técnico
+          </button>
+          <button
+            className={`${styles.navItem} ${seccion === 'contacto' ? styles.active : ''}`}
+            onClick={() => setSeccion('contacto')}
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            </svg>
+            Mensajes
+            {mensajesNoLeidos > 0 && (
+              <span className={styles.badge_count}>{mensajesNoLeidos}</span>
+            )}
           </button>
         </nav>
         <div className={styles.sidebarFooter}>
@@ -295,6 +315,26 @@ function AdminDashboard() {
               </div>
             </>
           )}
+          {seccion === 'contacto' && (
+            <>
+              <div className={styles.stat}>
+                <span className={styles.statVal}>{mensajes.length}</span>
+                <span className={styles.statLabel}>Total mensajes</span>
+              </div>
+              <div className={styles.stat}>
+                <span className={styles.statVal}>{mensajesNoLeidos}</span>
+                <span className={styles.statLabel}>Sin leer</span>
+              </div>
+              <div className={styles.stat}>
+                <span className={styles.statVal}>{mensajes.length - mensajesNoLeidos}</span>
+                <span className={styles.statLabel}>Leídos</span>
+              </div>
+              <div className={styles.stat}>
+                <span className={styles.statVal}>{mensajes.filter(m => m.tipoServicio === 'MANTENCION').length}</span>
+                <span className={styles.statLabel}>Mantenciones</span>
+              </div>
+            </>
+          )}
         </div>
 
         {/* ─── RENDERIZADO DE SECCIONES ─── */}
@@ -321,6 +361,7 @@ function AdminDashboard() {
             productos={soloComponentes}
             setProductos={setProductos}
             loading={loadingProductos}
+            esVistaEquipos={false} 
           />
         )}
 
@@ -329,7 +370,9 @@ function AdminDashboard() {
           <AdminProductos
             productos={soloEquipos}
             setProductos={setProductos}
+            refetchProductos={() => getProductosAdmin().then(setProductos)}
             loading={loadingProductos}
+            esVistaEquipos={true}
           />
         )}
 
@@ -344,6 +387,14 @@ function AdminDashboard() {
         {seccion === 'taller' && (
           <AdminTaller
             usuarios={usuarios}
+          />
+        )}
+
+        {seccion === 'contacto' && (
+          <AdminContacto
+            mensajes={mensajes}
+            setMensajes={setMensajes}
+            loading={loadingMensajes}
           />
         )}
 

@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { useAuthStore } from '../lib/authStore'
-import { login } from '../services/authService'
+import { GoogleLogin } from '@react-oauth/google'
+import { useAuthStore } from '@/shared/store/authStore'
+import { login, loginWithGoogle } from '@/features/auth/services/authService'
 import styles from '../styles/Login.module.css'
 
 function Login() {
@@ -15,6 +16,21 @@ function Login() {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value })
     setError(null)
+  }
+
+  const handleGoogleSuccess = async (credential: string) => {
+    setLoading(true)
+    setError(null)
+    try {
+      const data = await loginWithGoogle(credential)
+      setAuth(data.token, { id: data.id, nombre: data.nombre, email: data.email, roles: data.roles })
+      if (data.roles.includes('ROLE_ADMIN')) navigate('/admin')
+      else navigate('/')
+    } catch {
+      setError('Error al iniciar sesión con Google')
+    } finally {
+      setLoading(false)
+    }
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -99,10 +115,26 @@ function Login() {
         </form>
 
         <div style={{ textAlign: 'right', marginBottom: '1rem' }}>
-  <Link to="/recuperar-password" style={{ fontSize: '0.8rem', color: 'var(--purple-light)' }}>
-    ¿Olvidaste tu contraseña?
-  </Link>
-</div>
+          <Link to="/recuperar-password" style={{ fontSize: '0.8rem', color: 'var(--purple-light)' }}>
+            ¿Olvidaste tu contraseña?
+          </Link>
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', margin: '0.5rem 0 1.25rem' }}>
+          <div style={{ flex: 1, height: '1px', background: 'var(--border)' }} />
+          <span style={{ fontSize: '0.78rem', color: 'var(--gray)' }}>o continúa con</span>
+          <div style={{ flex: 1, height: '1px', background: 'var(--border)' }} />
+        </div>
+
+        <div style={{ display: 'flex', justifyContent: 'center' }}>
+          <GoogleLogin
+            onSuccess={(res) => res.credential && handleGoogleSuccess(res.credential)}
+            onError={() => setError('Error al iniciar sesión con Google')}
+            theme="filled_black"
+            shape="rectangular"
+            width="340"
+          />
+        </div>
 
         <p className={styles.footer}>
           ¿No tienes cuenta?{' '}

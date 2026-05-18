@@ -1,5 +1,5 @@
-import { Navigate } from 'react-router-dom'
-import { useAuthStore } from '../lib/authStore'
+﻿import { Navigate } from 'react-router-dom'
+import { useAuthStore } from '@/shared/store/authStore'
 
 interface ProtectedRouteProps {
   children: React.ReactNode

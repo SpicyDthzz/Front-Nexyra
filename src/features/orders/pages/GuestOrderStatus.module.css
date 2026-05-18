@@ -1,0 +1,124 @@
+.container {
+  min-height: 100vh;
+  background: var(--color-bg, #0a0a0a);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+
+.card {
+  background: var(--color-surface, #111);
+  border: 1px solid var(--color-border, #222);
+  border-radius: 1rem;
+  padding: 2rem;
+  max-width: 540px;
+  width: 100%;
+}
+
+.title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-text, #fff);
+  margin-bottom: 0.5rem;
+}
+
+.subtitle {
+  color: var(--color-muted, #888);
+  font-size: 0.9rem;
+  margin-bottom: 1.5rem;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.form input {
+  background: var(--color-bg, #0a0a0a);
+  border: 1px solid var(--color-border, #333);
+  border-radius: 0.5rem;
+  padding: 0.65rem 0.9rem;
+  color: var(--color-text, #fff);
+  font-size: 0.9rem;
+}
+
+.form button {
+  padding: 0.75rem;
+  background: var(--color-primary, #e63946);
+  color: #fff;
+  border: none;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.form button:disabled {
+  opacity: 0.6;
+}
+
+.error {
+  color: #e63946;
+  font-size: 0.875rem;
+  margin-top: 0.5rem;
+}
+
+.resultado {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-border, #222);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+
+.pedidoNum {
+  font-weight: 700;
+  color: var(--color-text, #fff);
+}
+
+.fecha {
+  font-size: 0.8rem;
+  color: var(--color-muted, #888);
+}
+
+.badge {
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.pendiente { background: #f59e0b22; color: #f59e0b; }
+.en_proceso { background: #3b82f622; color: #3b82f6; }
+.enviado { background: #8b5cf622; color: #8b5cf6; }
+.entregado { background: #10b98122; color: #10b981; }
+.cancelado { background: #ef444422; color: #ef4444; }
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.item {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.875rem;
+  color: var(--color-muted, #aaa);
+}
+
+.total {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-border, #222);
+  color: var(--color-text, #fff);
+}

@@ -1,10 +1,11 @@
-import { useEffect, useState, useMemo } from 'react'
+﻿import { useEffect, useState, useMemo } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { useAuthStore } from '../lib/authStore'
+import { useAuthStore } from '@/shared/store/authStore'
 import { getProductos, buscarProductos, type Producto } from '../services/productoService'
 import { agregarAlCarrito } from '../services/carritoService'
 import { getResenasPorProducto, crearResena, type ResenaResponse } from '../services/resenaService'
-import { useNotificationStore } from '../lib/notificationStore' 
+import { useNotificationStore } from '../lib/notificationStore'
+import api from '@/shared/services/api'
 import styles from '../styles/Tienda.module.css'
 
 function Estrellas({ calificacion, interactiva = false, onChange = () => {} }: { calificacion: number, interactiva?: boolean, onChange?: (val: number) => void }) {
@@ -77,6 +78,12 @@ function Tienda() {
   const [miCalificacion, setMiCalificacion] = useState(0)
   const [miComentario, setMiComentario] = useState('')
   const [enviandoResena, setEnviandoResena] = useState(false)
+  const [imgPrincipal, setImgPrincipal] = useState<string | null>(null)
+  const [cantidad, setCantidad] = useState(1)
+  const [restockEmail, setRestockEmail] = useState('')
+  const [restockMsg, setRestockMsg] = useState<string | null>(null)
+  const [restockLoading, setRestockLoading] = useState(false)
+  const [cerrando, setCerrando] = useState(false)
 
   useEffect(() => {
     fetchData()
@@ -85,8 +92,10 @@ function Tienda() {
   const fetchData = async () => {
     try {
       const data = await getProductos()
-      setProductos(data)
-      const max = Math.max(...data.map(p => p.precio), 0)
+      const soloComponentes = data.filter(p => !p.categoria?.startsWith('EQUIPO_'))
+      
+      setProductos(soloComponentes)
+      const max = Math.max(...soloComponentes.map(p => p.precio), 0)
       setMaxPosible(max)
       setPrecioMax(max)
     } catch (err) {
@@ -121,7 +130,6 @@ function Tienda() {
     })
   }, [productos, categoriaActiva, soloStock, precioMax])
 
-  // --- CORRECCIÓN: Quitamos mostrarFiltros para que los títulos NO desaparezcan ---
   const productosAgrupados = useMemo(() => {
     if (categoriaActiva !== 'Todos' || busqueda !== '' || soloStock || (precioMax > 0 && precioMax < maxPosible)) return null
     const grupos: Record<string, Producto[]> = {}
@@ -140,10 +148,10 @@ function Tienda() {
       .slice(0, 4)
   }, [productoSeleccionado, productos])
 
-  const handleAgregar = async (productoId: number) => {
-    if (!isAuthenticated) return navigate('/login')
+  const handleAgregar = async (productoId: number, qty = 1) => {
     try {
-      await agregarAlCarrito(productoId, 1)
+      await agregarAlCarrito(productoId, qty)
+      cerrarDetalle()
       showNotification('¡Agregado al carrito!')
     } catch (err: any) {
       setError(err.message)
@@ -151,17 +159,41 @@ function Tienda() {
     }
   }
 
+  const cerrarDetalle = () => {
+    setCerrando(true)
+    setTimeout(() => { setProductoSeleccionado(null); setCerrando(false) }, 250)
+  }
+
   const abrirDetalle = (p: Producto) => {
     setProductoSeleccionado(p)
+    setImgPrincipal(p.imagen)
+    setCantidad(1)
+    setRestockEmail('')
+    setRestockMsg(null)
     setLoadingResenas(true)
     setMiCalificacion(0)
     setMiComentario('')
     getResenasPorProducto(p.id).then(setResenas).catch(() => setResenas([])).finally(() => setLoadingResenas(false))
   }
 
+  const handleRestockSubmit = async (productoId: number) => {
+    if (!restockEmail.trim()) return
+    setRestockLoading(true)
+    setRestockMsg(null)
+    try {
+      await api.post('/restock/registrar', { productoId, email: restockEmail })
+      setRestockMsg('ok')
+    } catch (err: any) {
+      setRestockMsg(err.response?.data?.message || 'Ya estás registrado para este producto.')
+    } finally {
+      setRestockLoading(false)
+    }
+  }
+
   const handleEnviarResena = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!isAuthenticated) return navigate('/login')
+    // Las reseñas sí requieren estar logueado
+    if (!isAuthenticated) return navigate('/login') 
     if (!productoSeleccionado || miCalificacion === 0) return
     setEnviandoResena(true)
     try {
@@ -289,40 +321,150 @@ function Tienda() {
       </div>
 
       {productoSeleccionado && (
-        <div className={styles.panelOverlay} onClick={() => setProductoSeleccionado(null)}>
-          <div className={styles.panel} onClick={e => e.stopPropagation()}>
-            <div className={styles.panelHeader}>
-              <h2 className={styles.panelTitle}>Detalle del producto</h2>
-              <button className={styles.closeBtn} onClick={() => setProductoSeleccionado(null)}>✕</button>
-            </div>
-            <div className={styles.panelContent}>
-              <div className={styles.panelImgBox}>
-                {productoSeleccionado.imagen ? <img src={productoSeleccionado.imagen} alt={productoSeleccionado.nombre} /> : <div className={styles.imgPlaceholder}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>}
-              </div>
-              <h3 className={styles.panelNombre}>{productoSeleccionado.nombre}</h3>
-              <p className={styles.panelPrecio}>{formatPrecio(productoSeleccionado.precio)}</p>
-              <p className={styles.panelDesc}>{productoSeleccionado.descripcion}</p>
-              <button className={styles.panelAddBtn} onClick={() => handleAgregar(productoSeleccionado.id)} disabled={productoSeleccionado.stock === 0}>
-                {productoSeleccionado.stock === 0 ? 'Sin stock' : 'Agregar al carrito'}
-              </button>
+        <div className={`${styles.detalleOverlay} ${cerrando ? styles.detalleOverlayCerrando : ''}`} onClick={cerrarDetalle}>
+          <div className={styles.detalleWrap} onClick={e => e.stopPropagation()}>
 
-              {relacionados.length > 0 && (
-                <div className={styles.relacionadosSection}>
-                  <h4 className={styles.relTitle}>También te puede interesar</h4>
-                  <div className={styles.relGrid}>
-                    {relacionados.map(rp => (
-                      <div key={rp.id} className={styles.relCard} onClick={() => abrirDetalle(rp)}>
-                        <img src={rp.imagen || ''} alt={rp.nombre} className={styles.relImg} />
-                        <p className={styles.relNombre}>{rp.nombre}</p>
-                        <p className={styles.relPrecio}>{formatPrecio(rp.precio)}</p>
+            {/* Botón cerrar */}
+            <div className={styles.detalleCerrar}>
+              <button className={styles.detalleCerrarBtn} onClick={cerrarDetalle}>✕</button>
+            </div>
+
+            {/* Cuerpo: galería + info */}
+            <div className={styles.detalleBody}>
+
+              {/* Columna izquierda: imágenes */}
+              <div className={styles.detalleGaleria}>
+                <div className={styles.detalleImgBox}>
+                  {imgPrincipal
+                    ? <img src={imgPrincipal} alt={productoSeleccionado.nombre} className={styles.mainImgAnim} key={imgPrincipal} />
+                    : <div className={styles.imgPlaceholder}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>
+                  }
+                </div>
+                {productoSeleccionado.galeria && productoSeleccionado.galeria.length > 0 && (
+                  <div className={styles.detalleThumbs}>
+                    <div
+                      className={`${styles.detalleThumb} ${imgPrincipal === productoSeleccionado.imagen ? styles.detalleThumbActiva : ''}`}
+                      onClick={() => setImgPrincipal(productoSeleccionado.imagen)}
+                    >
+                      <img src={productoSeleccionado.imagen || ''} alt="Principal" />
+                    </div>
+                    {productoSeleccionado.galeria.map((url, idx) => (
+                      <div
+                        key={idx}
+                        className={`${styles.detalleThumb} ${imgPrincipal === url ? styles.detalleThumbActiva : ''}`}
+                        onClick={() => setImgPrincipal(url)}
+                      >
+                        <img src={url} alt={`Ángulo ${idx + 1}`} />
                       </div>
                     ))}
                   </div>
-                </div>
-              )}
+                )}
+              </div>
 
+              {/* Columna derecha: detalles */}
+              <div className={styles.detalleInfo}>
+                {productoSeleccionado.categoria && (
+                  <span className={styles.detalleCategoria}>{productoSeleccionado.categoria}</span>
+                )}
+                <h2 className={styles.detalleNombre}>{productoSeleccionado.nombre}</h2>
+                <p className={styles.detallePrecio}>{formatPrecio(productoSeleccionado.precio)}</p>
+
+                <div className={styles.detalleStockRow}>
+                  {productoSeleccionado.stock === 0
+                    ? <span className={`${styles.detalleStockBadge} ${styles.stockNone}`}>Sin stock</span>
+                    : productoSeleccionado.stock <= 3
+                    ? <span className={`${styles.detalleStockBadge} ${styles.stockLow}`}>¡Últimas {productoSeleccionado.stock} unidades!</span>
+                    : <span className={`${styles.detalleStockBadge} ${styles.stockOk}`}>En stock · {productoSeleccionado.stock} unidades</span>
+                  }
+                </div>
+
+                {productoSeleccionado.descripcion && (
+                  <>
+                    <hr className={styles.detalleSep} />
+                    <p className={styles.detalleDescLabel}>Descripción</p>
+                    <p className={styles.detalleDesc}>{productoSeleccionado.descripcion}</p>
+                  </>
+                )}
+
+                <hr className={styles.detalleSep} />
+
+                {productoSeleccionado.stock > 0 ? (
+                  <>
+                    <div className={styles.detalleQtyRow}>
+                      <span className={styles.detalleQtyLabel}>Cantidad</span>
+                      <div className={styles.detalleQtyControl}>
+                        <button
+                          className={styles.detalleQtyBtn}
+                          onClick={() => setCantidad(q => Math.max(1, q - 1))}
+                          disabled={cantidad <= 1}
+                        >−</button>
+                        <span className={styles.detalleQtyNum}>{cantidad}</span>
+                        <button
+                          className={styles.detalleQtyBtn}
+                          onClick={() => setCantidad(q => Math.min(productoSeleccionado.stock, q + 1))}
+                          disabled={cantidad >= productoSeleccionado.stock}
+                        >+</button>
+                      </div>
+                    </div>
+                    <button
+                      className={styles.detalleAddBtn}
+                      onClick={() => handleAgregar(productoSeleccionado.id, cantidad)}
+                    >
+                      Agregar al carrito
+                    </button>
+                  </>
+                ) : (
+                  <div className={styles.restockBox}>
+                    {restockMsg === 'ok' ? (
+                      <div className={styles.restockOk}>
+                        ¡Listo! Te avisaremos por correo cuando vuelva al stock.
+                      </div>
+                    ) : (
+                      <>
+                        <p className={styles.restockLabel}>Avísame cuando llegue</p>
+                        <div className={styles.restockRow}>
+                          <input
+                            type="email"
+                            className={styles.restockInput}
+                            placeholder="tu@correo.com"
+                            value={restockEmail}
+                            onChange={e => setRestockEmail(e.target.value)}
+                          />
+                          <button
+                            className={styles.restockBtn}
+                            onClick={() => handleRestockSubmit(productoSeleccionado.id)}
+                            disabled={restockLoading || !restockEmail.trim()}
+                          >
+                            {restockLoading ? '...' : 'Notificarme'}
+                          </button>
+                        </div>
+                        {restockMsg && <p className={styles.restockError}>{restockMsg}</p>}
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Productos relacionados */}
+            {relacionados.length > 0 && (
+              <div className={styles.detalleRelSection}>
+                <h3 className={styles.detalleRelTitle}>También te puede interesar</h3>
+                <div className={styles.detalleRelGrid}>
+                  {relacionados.map(rp => (
+                    <div key={rp.id} className={styles.detalleRelCard} onClick={() => abrirDetalle(rp)}>
+                      <img src={rp.imagen || ''} alt={rp.nombre} className={styles.detalleRelImg} />
+                      <p className={styles.detalleRelNombre}>{rp.nombre}</p>
+                      <p className={styles.detalleRelPrecio}>{formatPrecio(rp.precio)}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Reseñas */}
+            <div className={styles.detalleResenasSection}>
               <hr className={styles.panelDivider} />
-              
               <div className={styles.resenasSection}>
                 <div className={styles.resenasHeader}>
                   <h3 className={styles.resenasTitle}>Opiniones</h3>
@@ -350,6 +492,7 @@ function Tienda() {
                 </div>
               </div>
             </div>
+
           </div>
         </div>
       )}

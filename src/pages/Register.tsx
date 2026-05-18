@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { useAuthStore } from '../lib/authStore'
-import { register } from '../services/authService'
+import { GoogleLogin } from '@react-oauth/google'
+import { useAuthStore } from '@/shared/store/authStore'
+import { register, loginWithGoogle } from '@/features/auth/services/authService'
 import styles from '../styles/Register.module.css'
 
 function Register() {
@@ -21,6 +22,20 @@ function Register() {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value })
     setError(null)
+  }
+
+  const handleGoogleSuccess = async (credential: string) => {
+    setLoading(true)
+    setError(null)
+    try {
+      const data = await loginWithGoogle(credential)
+      setAuth(data.token, { id: data.id, nombre: data.nombre, email: data.email, roles: data.roles })
+      navigate('/')
+    } catch {
+      setError('Error al registrarse con Google')
+    } finally {
+      setLoading(false)
+    }
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -161,6 +176,22 @@ function Register() {
             {loading ? 'Creando cuenta...' : 'Crear cuenta'}
           </button>
         </form>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', margin: '1.25rem 0 1rem' }}>
+          <div style={{ flex: 1, height: '1px', background: 'var(--border)' }} />
+          <span style={{ fontSize: '0.78rem', color: 'var(--gray)' }}>o continúa con</span>
+          <div style={{ flex: 1, height: '1px', background: 'var(--border)' }} />
+        </div>
+
+        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1rem' }}>
+          <GoogleLogin
+            onSuccess={(res) => res.credential && handleGoogleSuccess(res.credential)}
+            onError={() => setError('Error al registrarse con Google')}
+            theme="filled_black"
+            shape="rectangular"
+            width="340"
+          />
+        </div>
 
         <p className={styles.footer}>
           ¿Ya tienes cuenta?{' '}

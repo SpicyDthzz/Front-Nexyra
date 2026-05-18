@@ -8,6 +8,7 @@ export interface Producto {
   stock: number
   categoria: string
   imagen: string | null
+  galeria?: string[] 
   activo: boolean
   fechaCreacion: string
 }

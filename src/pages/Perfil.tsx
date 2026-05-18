@@ -1,11 +1,15 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { useAuthStore } from '../lib/authStore'
+import { useAuthStore } from '@/shared/store/authStore'
 import { getMisPedidos, type Pedido } from '../services/carritoService'
 import {
   getPerfil, updatePerfil, cambiarPassword, eliminarCuenta,
   type PerfilUsuario,
 } from '../services/perfilService'
+import {
+  getDirecciones, crearDireccion, actualizarDireccion, eliminarDireccion, setPrincipal,
+  type Direccion, type DireccionRequest,
+} from '../services/direccionService'
 import styles from '../styles/Perfil.module.css'
 
 type Seccion = 'info' | 'direccion' | 'password' | 'pedidos' | 'eliminar'
@@ -33,20 +37,25 @@ function Perfil() {
 
   // ─── Forms ───
   const [infoForm, setInfoForm] = useState({ nombre: '', telefono: '' })
-  const [dirForm, setDirForm] = useState({ direccion: '' })
   const [passForm, setPassForm] = useState({ passwordActual: '', passwordNueva: '', confirmar: '' })
   const [confirmEliminar, setConfirmEliminar] = useState('')
+
+  // ─── Direcciones ───
+  const [direcciones, setDirecciones] = useState<Direccion[]>([])
+  const [dirModal, setDirModal] = useState<Direccion | 'nueva' | null>(null)
+  const EMPTY_DIR: DireccionRequest = { alias: '', calle: '', ciudad: '', region: '', codigoPostal: '' }
+  const [dirForm, setDirForm] = useState<DireccionRequest>(EMPTY_DIR)
 
   useEffect(() => {
     if (!isAuthenticated) { navigate('/login'); return }
     
     // Llamadas limpias sin token
-    Promise.all([getPerfil(), getMisPedidos()])
-      .then(([p, ped]) => {
+    Promise.all([getPerfil(), getMisPedidos(), getDirecciones()])
+      .then(([p, ped, dirs]) => {
         setPerfil(p)
         setPedidos(ped)
+        setDirecciones(dirs)
         setInfoForm({ nombre: p.nombre, telefono: p.telefono || '' })
-        setDirForm({ direccion: p.direccion || '' })
       })
       .finally(() => setLoading(false))
   }, [isAuthenticated, navigate])
@@ -71,23 +80,6 @@ function Perfil() {
         setAuth(token, { id: updated.id, nombre: updated.nombre, email: updated.email, roles: updated.roles })
       }
       mostrarExito('Perfil actualizado correctamente')
-    } catch (err: unknown) {
-      if (err instanceof Error) setError(err.message)
-    }
-  }
-
-  // ─── Actualizar dirección ───
-  const handleDireccion = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!perfil) return
-    try {
-      const updated = await updatePerfil({
-        nombre: perfil.nombre,
-        telefono: perfil.telefono || '',
-        direccion: dirForm.direccion,
-      })
-      setPerfil(updated)
-      mostrarExito('Dirección actualizada correctamente')
     } catch (err: unknown) {
       if (err instanceof Error) setError(err.message)
     }
@@ -119,6 +111,49 @@ function Perfil() {
       await eliminarCuenta()
       logout()
       navigate('/')
+    } catch (err: unknown) {
+      if (err instanceof Error) setError(err.message)
+    }
+  }
+
+  // ─── Handlers de direcciones ───
+  const abrirNuevaDireccion = () => { setDirForm(EMPTY_DIR); setDirModal('nueva') }
+  const abrirEditarDireccion = (d: Direccion) => {
+    setDirForm({ alias: d.alias, calle: d.calle, ciudad: d.ciudad, region: d.region, codigoPostal: d.codigoPostal })
+    setDirModal(d)
+  }
+  const cerrarDirModal = () => { setDirModal(null); setError(null) }
+
+  const handleGuardarDireccion = async (e: React.FormEvent) => {
+    e.preventDefault()
+    try {
+      if (dirModal === 'nueva') {
+        const nueva = await crearDireccion(dirForm)
+        setDirecciones(prev => [...prev, nueva])
+      } else if (dirModal) {
+        const updated = await actualizarDireccion((dirModal as Direccion).id, dirForm)
+        setDirecciones(prev => prev.map(d => d.id === updated.id ? updated : d))
+      }
+      cerrarDirModal()
+      mostrarExito('Dirección guardada correctamente')
+    } catch (err: unknown) {
+      if (err instanceof Error) setError(err.message)
+    }
+  }
+
+  const handleEliminarDireccion = async (id: number) => {
+    try {
+      await eliminarDireccion(id)
+      setDirecciones(prev => prev.filter(d => d.id !== id))
+    } catch (err: unknown) {
+      if (err instanceof Error) setError(err.message)
+    }
+  }
+
+  const handleSetPrincipal = async (id: number) => {
+    try {
+      const updated = await setPrincipal(id)
+      setDirecciones(updated)
     } catch (err: unknown) {
       if (err instanceof Error) setError(err.message)
     }
@@ -156,7 +191,7 @@ function Perfil() {
           <nav className={styles.nav}>
             {([
               { id: 'info',     label: 'Mi información'    },
-              { id: 'direccion',label: 'Dirección'          },
+              { id: 'direccion',label: 'Mis direcciones'      },
               { id: 'password', label: 'Cambiar contraseña' },
               { id: 'pedidos',  label: 'Mis pedidos'        },
               { id: 'eliminar', label: 'Eliminar cuenta'    },
@@ -205,23 +240,81 @@ function Perfil() {
             </div>
           )}
 
-          {/* ─── Dirección ─── */}
+          {/* ─── Direcciones ─── */}
           {seccion === 'direccion' && (
             <div className={styles.section}>
-              <h2 className={styles.sectionTitle}>Dirección</h2>
-              <p className={styles.sectionDesc}>Tu dirección se usa para coordinar entregas a domicilio.</p>
-              <form onSubmit={handleDireccion} className={styles.form}>
-                <div className={styles.field}>
-                  <label>Dirección completa</label>
-                  <input
-                    value={dirForm.direccion}
-                    onChange={e => setDirForm({ direccion: e.target.value })}
-                    className={styles.input}
-                    placeholder="Ej: Av. Providencia 1234, Depto 5, Santiago"
-                  />
+              <div className={styles.sectionHeaderRow}>
+                <div>
+                  <h2 className={styles.sectionTitle}>Mis direcciones</h2>
+                  <p className={styles.sectionDesc}>Guarda múltiples direcciones de entrega y elige la principal.</p>
                 </div>
-                <button type="submit" className={styles.btnPrimary}>Guardar dirección</button>
-              </form>
+                <button className={styles.btnPrimary} onClick={abrirNuevaDireccion}>+ Agregar</button>
+              </div>
+
+              {direcciones.length === 0 ? (
+                <div className={styles.empty}>
+                  <p>No tienes direcciones guardadas aún.</p>
+                </div>
+              ) : (
+                <div className={styles.dirList}>
+                  {direcciones.map(d => (
+                    <div key={d.id} className={`${styles.dirCard} ${d.esPrincipal ? styles.dirCardPrincipal : ''}`}>
+                      <div className={styles.dirCardHeader}>
+                        <span className={styles.dirAlias}>{d.alias}</span>
+                        {d.esPrincipal && <span className={styles.dirBadge}>Principal</span>}
+                      </div>
+                      <p className={styles.dirCalle}>{d.calle}</p>
+                      <p className={styles.dirMeta}>{d.ciudad}{d.region ? `, ${d.region}` : ''}{d.codigoPostal ? ` · CP ${d.codigoPostal}` : ''}</p>
+                      <div className={styles.dirActions}>
+                        {!d.esPrincipal && (
+                          <button className={styles.dirBtnSecondary} onClick={() => handleSetPrincipal(d.id)}>
+                            Establecer principal
+                          </button>
+                        )}
+                        <button className={styles.dirBtnSecondary} onClick={() => abrirEditarDireccion(d)}>Editar</button>
+                        <button className={styles.dirBtnDanger} onClick={() => handleEliminarDireccion(d.id)}>Eliminar</button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Modal inline de agregar/editar */}
+              {dirModal && (
+                <div className={styles.dirModalBackdrop} onClick={cerrarDirModal}>
+                  <div className={styles.dirModal} onClick={e => e.stopPropagation()}>
+                    <h3 className={styles.dirModalTitle}>{dirModal === 'nueva' ? 'Nueva dirección' : 'Editar dirección'}</h3>
+                    <form onSubmit={handleGuardarDireccion} className={styles.form}>
+                      <div className={styles.field}>
+                        <label>Alias</label>
+                        <input className={styles.input} placeholder="Ej: Casa, Trabajo" value={dirForm.alias} onChange={e => setDirForm({ ...dirForm, alias: e.target.value })} required />
+                      </div>
+                      <div className={styles.field}>
+                        <label>Calle y número</label>
+                        <input className={styles.input} placeholder="Ej: Av. Providencia 1234" value={dirForm.calle} onChange={e => setDirForm({ ...dirForm, calle: e.target.value })} required />
+                      </div>
+                      <div className={styles.dirFormRow}>
+                        <div className={styles.field}>
+                          <label>Ciudad</label>
+                          <input className={styles.input} placeholder="Santiago" value={dirForm.ciudad} onChange={e => setDirForm({ ...dirForm, ciudad: e.target.value })} required />
+                        </div>
+                        <div className={styles.field}>
+                          <label>Región</label>
+                          <input className={styles.input} placeholder="Metropolitana" value={dirForm.region} onChange={e => setDirForm({ ...dirForm, region: e.target.value })} />
+                        </div>
+                      </div>
+                      <div className={styles.field}>
+                        <label>Código postal</label>
+                        <input className={styles.input} placeholder="Ej: 7550000" value={dirForm.codigoPostal} onChange={e => setDirForm({ ...dirForm, codigoPostal: e.target.value })} />
+                      </div>
+                      <div className={styles.dirModalBtns}>
+                        <button type="button" className={styles.dirBtnSecondary} onClick={cerrarDirModal}>Cancelar</button>
+                        <button type="submit" className={styles.btnPrimary}>Guardar</button>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -269,7 +362,7 @@ function Perfil() {
                       <div key={pedido.id} className={styles.pedidoCard}>
                         <div className={styles.pedidoHeader} onClick={() => setPedidoExpandido(abierto ? null : pedido.id)}>
                           <div>
-                            <span className={styles.pedidoId}>Pedido #{pedido.id}</span>
+                            <span className={styles.pedidoId}>Pedido #{pedido.numeroPedido ?? pedido.id}</span>
                             <span className={styles.pedidoFecha}>{formatFecha(pedido.fechaPedido)}</span>
                           </div>
                           <div className={styles.pedidoMeta}>

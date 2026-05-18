@@ -1,5 +1,5 @@
-import axios from 'axios';
-import { useAuthStore } from '../lib/authStore';
+﻿import axios from 'axios';
+import { useAuthStore } from '@/shared/store/authStore';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api';
 

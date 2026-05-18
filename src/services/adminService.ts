@@ -20,6 +20,7 @@ export interface ProductoAdmin {
   imagen: string | null
   activo: boolean
   fechaCreacion: string
+  galeria?: string[]
 }
 
 export interface ProductoForm {
@@ -29,15 +30,18 @@ export interface ProductoForm {
   stock: number
   categoria: string
   imagen: string | null
+  galeria?: string[]
 }
 
 export interface PedidoAdmin {
   id: number
+  numeroPedido?: number
   total: number
   estado: string
   fechaPedido: string
-  usuarioNombre?: string
-  usuarioEmail?: string
+  clienteNombre?: string
+  clienteEmail?: string
+  esInvitado?: boolean
   items: {
     productoId: number
     productoNombre: string
@@ -50,16 +54,16 @@ export interface PedidoAdmin {
 // ─── Usuarios ───
 export async function getUsuarios(): Promise<UsuarioAdmin[]> {
   const res = await api.get('/admin/usuarios');
-  return res.data;
+  return res.data.data;
 }
 
 export async function updateUsuario(id: number, data: { nombre: string; telefono: string }): Promise<UsuarioAdmin> {
   const res = await api.put(`/admin/usuarios/${id}`, data);
-  return res.data;
+  return res.data.data;
 }
 
 export async function toggleUsuario(id: number): Promise<void> {
-  await api.patch(`/admin/usuarios/${id}/toggle`);
+  await api.patch(`/admin/usuarios/${id}/toggle-activo`);
 }
 
 export async function deleteUsuario(id: number): Promise<void> {
@@ -92,7 +96,7 @@ export interface AdminResumen {
 
 export async function getAdminResumen(): Promise<AdminResumen> {
   const res = await api.get('/admin/resumen');
-  return res.data;
+  return res.data.data;
 }
 
 export async function updateEstadoPedido(id: number, estado: string): Promise<PedidoAdmin> {
@@ -118,3 +122,8 @@ export const updateProducto = async (id: number, formData: FormData) => {
   });
   return data;
 };
+
+export async function cambiarRolUsuario(id: number, passwordAdmin: string): Promise<UsuarioAdmin> {
+  const res = await api.patch(`/admin/usuarios/${id}/rol`, { passwordAdmin });
+  return res.data.data;
+}

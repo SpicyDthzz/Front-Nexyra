@@ -61,7 +61,7 @@ export default function AdminResumen({ pedidos }: AdminResumenProps) {
         <div className={styles.chartContainerFull}>
           {ventasPorDia.length > 0 ? (
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={ventasPorDia} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+              <AreaChart data={ventasPorDia} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
                 <defs>
                   <linearGradient id="colorTotal" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="#a855f7" stopOpacity={0.5} />
@@ -70,7 +70,18 @@ export default function AdminResumen({ pedidos }: AdminResumenProps) {
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="#3f3f46" vertical={false} />
                 <XAxis dataKey="fecha" stroke="#a1a1aa" fontSize={12} tickLine={false} axisLine={false} />
-                <YAxis stroke="#a1a1aa" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(val) => `$${val.toLocaleString('es-CL')}`} />
+                <YAxis
+                  stroke="#a1a1aa"
+                  fontSize={12}
+                  tickLine={false}
+                  axisLine={false}
+                  width={80}
+                  tickFormatter={(val: number) =>
+                    val >= 1_000_000 ? `$${(val / 1_000_000).toFixed(1)}M`
+                    : val >= 1_000 ? `$${(val / 1_000).toFixed(0)}k`
+                    : `$${val}`
+                  }
+                />
                 <Tooltip contentStyle={tooltipStyle} itemStyle={{ color: '#a855f7' }} formatter={(value: any) => [`$${Number(value).toLocaleString('es-CL')}`, 'Ingresos']} />
                 <Area type="monotone" dataKey="total" name="Ingresos" stroke="#a855f7" strokeWidth={3} fillOpacity={1} fill="url(#colorTotal)" />
               </AreaChart>

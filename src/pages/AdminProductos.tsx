@@ -8,18 +8,17 @@ import styles from '../styles/AdminProductos.module.css'
 interface AdminProductosProps {
   productos: ProductoAdmin[]
   setProductos: (productos: ProductoAdmin[]) => void
+  refetchProductos?: () => Promise<void>
   loading: boolean
-  esVistaEquipos?: boolean // NUEVA PROP: Para diferenciar Componentes de PCs
+  esVistaEquipos?: boolean
 }
 
-// Categorías originales para la tienda
 const CATEGORIAS_COMPONENTES = [
   'Procesadores', 'Placas Madres', 'Memorias RAM', 'Tarjetas de Video',
   'Almacenamiento', 'Fuentes de Poder', 'Gabinetes', 'Refrigeración',
   'Periféricos', 'Monitores', 'Notebooks'
 ]
 
-// Categorías exclusivas para PCs armados
 const CATEGORIAS_EQUIPOS = ['EQUIPO_GAMER', 'EQUIPO_OFICINA', 'EQUIPO_COTIDIANO']
 
 const EMPTY_FORM: ProductoForm = {
@@ -28,7 +27,7 @@ const EMPTY_FORM: ProductoForm = {
 
 const ITEMS_POR_PAGINA = 10
 
-export default function AdminProductos({ productos, setProductos, loading, esVistaEquipos }: AdminProductosProps) {
+export default function AdminProductos({ productos, setProductos, refetchProductos, loading, esVistaEquipos }: AdminProductosProps) {
   const [page, setPage] = useState(1)
   const [modal, setModal] = useState<ProductoAdmin | 'nuevo' | null>(null)
   const [form, setForm] = useState<ProductoForm>(EMPTY_FORM)
@@ -38,16 +37,20 @@ export default function AdminProductos({ productos, setProductos, loading, esVis
   const [preview, setPreview] = useState<string | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
 
+  type GaleriaItem = { type: 'existing'; url: string } | { type: 'new'; file: File; preview: string }
+  const [galeriaItems, setGaleriaItems] = useState<GaleriaItem[]>([])
+  const fileGaleriaRef = useRef<HTMLInputElement>(null)
+
   const totalPages = Math.ceil(productos.length / ITEMS_POR_PAGINA) || 1
   const paginados = productos.slice((page - 1) * ITEMS_POR_PAGINA, page * ITEMS_POR_PAGINA)
 
-  // NUEVO: Determinamos qué categorías mostrar en el modal
   const categoriasAMostrar = esVistaEquipos ? CATEGORIAS_EQUIPOS : CATEGORIAS_COMPONENTES
 
   const abrirNuevo = () => {
     setForm(EMPTY_FORM)
     setPreview(null)
     setArchivo(null)
+    setGaleriaItems([])
     setError(null)
     setModal('nuevo')
   }
@@ -56,6 +59,7 @@ export default function AdminProductos({ productos, setProductos, loading, esVis
     setForm({ nombre: p.nombre, descripcion: p.descripcion || '', precio: p.precio, stock: p.stock, categoria: p.categoria || '', imagen: p.imagen })
     setPreview(p.imagen)
     setArchivo(null)
+    setGaleriaItems((p.galeria || []).map(url => ({ type: 'existing' as const, url })))
     setError(null)
     setModal(p)
   }
@@ -71,22 +75,43 @@ export default function AdminProductos({ productos, setProductos, loading, esVis
     reader.readAsDataURL(file)
   }
 
+  // ─── NUEVA FUNCIÓN: CARGA MÚLTIPLE ───
+  const handleGaleriaUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || [])
+    if (files.length === 0) return
+    files.forEach(file => {
+      const reader = new FileReader()
+      reader.onloadend = () => {
+        setGaleriaItems(prev => [...prev, { type: 'new', file, preview: reader.result as string }])
+      }
+      reader.readAsDataURL(file)
+    })
+    e.target.value = ''
+  }
+
   const handleSave = async () => {
     if (!form.categoria) { setError('Debes seleccionar una categoría'); return }
     if (!form.nombre.trim()) { setError('El nombre es obligatorio'); return }
     setError(null)
     setUploading(true)
     try {
+      const existingUrls = galeriaItems.filter(i => i.type === 'existing').map(i => (i as { type: 'existing'; url: string }).url)
+      const newFiles = galeriaItems.filter(i => i.type === 'new').map(i => (i as { type: 'new'; file: File; preview: string }).file)
+
       const formData = new FormData()
-      formData.append('producto', new Blob([JSON.stringify(form)], { type: 'application/json' }))
+      formData.append('producto', new Blob([JSON.stringify({ ...form, galeria: existingUrls })], { type: 'application/json' }))
+
       if (archivo) formData.append('imagen', archivo)
+      newFiles.forEach(f => formData.append('galeria', f))
 
       if (modal === 'nuevo') {
         const nuevo = await createProducto(formData as any)
-        setProductos([nuevo, ...productos])
+        if (refetchProductos) await refetchProductos()
+        else setProductos([nuevo, ...productos])
       } else if (modal) {
         const updated = await updateProducto((modal as ProductoAdmin).id, formData as any)
-        setProductos(productos.map(p => p.id === updated.id ? updated : p))
+        if (refetchProductos) await refetchProductos()
+        else setProductos(productos.map(p => p.id === updated.id ? updated : p))
       }
       cerrarModal()
     } catch (err: any) {
@@ -112,7 +137,6 @@ export default function AdminProductos({ productos, setProductos, loading, esVis
   return (
     <div className={styles.wrapper}>
       <div className={styles.toolbar}>
-        {/* NUEVO: El texto del botón cambia según la vista */}
         <button className={styles.btnNew} onClick={abrirNuevo}>
           {esVistaEquipos ? '+ Nuevo PC Armado' : '+ Nuevo producto'}
         </button>
@@ -136,30 +160,25 @@ export default function AdminProductos({ productos, setProductos, loading, esVis
             {paginados.map(p => (
               <tr key={p.id}>
                 <td className={styles.cellId}>#{p.id}</td>
-
                 <td>
                   {p.imagen
                     ? <img src={p.imagen} alt={p.nombre} className={styles.imgThumb} />
                     : <div className={styles.imgPlaceholder}>📦</div>
                   }
                 </td>
-
                 <td className={styles.cellNombre}>{p.nombre}</td>
                 <td className={styles.cellCategoria}>{p.categoria || '—'}</td>
                 <td>${p.precio.toLocaleString('es-CL')}</td>
-
                 <td>
                   <span className={`${styles.badge} ${stockBadgeClass(p.stock)}`}>
                     {p.stock} uds
                   </span>
                 </td>
-
                 <td>
                   <span className={`${styles.badge} ${p.activo ? styles.badgeActive : styles.badgeInactive}`}>
                     {p.activo ? 'Activo' : 'Inactivo'}
                   </span>
                 </td>
-
                 <td>
                   <div className={styles.actions}>
                     <button className={styles.btnEdit} onClick={() => abrirEditar(p)}>Editar</button>
@@ -189,12 +208,10 @@ export default function AdminProductos({ productos, setProductos, loading, esVis
         )}
       </div>
 
-      {/* ─── Modal ─── */}
       {modal && (
         <div className={styles.modalOverlay} onClick={cerrarModal}>
           <div className={styles.modal} onClick={e => e.stopPropagation()}>
             <h2 className={styles.modalTitle}>
-              {/* NUEVO: Título dinámico */}
               {modal === 'nuevo' 
                 ? (esVistaEquipos ? 'Nuevo PC Armado' : 'Nuevo producto') 
                 : (esVistaEquipos ? 'Editar PC' : 'Editar producto')}
@@ -219,9 +236,8 @@ export default function AdminProductos({ productos, setProductos, loading, esVis
                   onChange={e => setForm({ ...form, categoria: e.target.value })}
                 >
                   <option value="" disabled>Selecciona una categoría</option>
-                  {/* NUEVO: Usamos las categorías filtradas */}
                   {categoriasAMostrar.map(cat => (
-                    <option key={cat} value={cat}>{cat}</option>
+                    <option key={cat} value={cat}>{cat.replace('EQUIPO_', '')}</option>
                   ))}
                 </select>
               </div>
@@ -246,7 +262,6 @@ export default function AdminProductos({ productos, setProductos, loading, esVis
             </div>
 
             <div className={styles.modalField}>
-              {/* NUEVO: Label dinámico para la descripción */}
               <label>{esVistaEquipos ? 'Especificaciones Técnicas (CPU, GPU, RAM...)' : 'Descripción'}</label>
               <textarea
                 className={styles.modalTextarea}
@@ -256,32 +271,45 @@ export default function AdminProductos({ productos, setProductos, loading, esVis
               />
             </div>
 
-            <div className={styles.modalField}>
-              <label>Imagen del producto</label>
-              <div className={styles.imageUploader} onClick={() => fileRef.current?.click()}>
-                {preview ? (
-                  <img src={preview} alt="Preview" className={styles.imagePreview} />
-                ) : (
-                  <div className={styles.imagePlaceholder}>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
-                      <rect x="3" y="3" width="18" height="18" rx="2"/>
-                      <circle cx="8.5" cy="8.5" r="1.5"/>
-                      <polyline points="21 15 16 10 5 21"/>
-                    </svg>
-                    <span>{uploading ? 'Procesando...' : 'Clic para subir imagen'}</span>
-                    <span className={styles.imageHint}>JPG, PNG o WebP · Máx 5MB</span>
-                  </div>
-                )}
+            {/* SECCIÓN DE IMÁGENES: Principal y Galería */}
+            <div className={styles.modalImageGrid}>
+              <div className={styles.modalField}>
+                <label>Imagen Principal</label>
+                <div className={styles.imageUploader} onClick={() => fileRef.current?.click()}>
+                  {preview ? (
+                    <img src={preview} alt="Preview" className={styles.imagePreview} />
+                  ) : (
+                    <div className={styles.imagePlaceholder}>
+                      <span>Principal</span>
+                    </div>
+                  )}
+                </div>
+                <input ref={fileRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={handleImageUpload} />
               </div>
-              {preview && !uploading && (
-                <button
-                  className={styles.removeImgBtn}
-                  onClick={() => { setPreview(null); setArchivo(null); setForm(f => ({ ...f, imagen: null })) }}
-                >
-                  Quitar imagen
-                </button>
-              )}
-              <input ref={fileRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={handleImageUpload} />
+
+              <div className={styles.modalField}>
+                <label>Galería (Otros ángulos)</label>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginTop: '0.4rem' }}>
+                  {galeriaItems.map((item, idx) => (
+                    <div key={idx} style={{ position: 'relative', width: '80px', height: '80px', borderRadius: '8px', overflow: 'hidden', border: '1px solid var(--border)', background: 'var(--dark3)' }}>
+                      <img
+                        src={item.type === 'existing' ? item.url : item.preview}
+                        alt={`Galería ${idx + 1}`}
+                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                      />
+                      <button
+                        onClick={() => setGaleriaItems(prev => prev.filter((_, i) => i !== idx))}
+                        style={{ position: 'absolute', top: '3px', right: '3px', width: '20px', height: '20px', borderRadius: '50%', background: 'rgba(239,68,68,0.9)', border: 'none', color: '#fff', fontSize: '11px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', lineHeight: 1 }}
+                      >✕</button>
+                    </div>
+                  ))}
+                  <button
+                    onClick={() => fileGaleriaRef.current?.click()}
+                    style={{ width: '80px', height: '80px', borderRadius: '8px', border: '2px dashed var(--border)', background: 'var(--dark3)', color: 'var(--gray)', fontSize: '1.5rem', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'border-color 0.2s' }}
+                  >+</button>
+                </div>
+                <input ref={fileGaleriaRef} type="file" multiple accept="image/*" style={{ display: 'none' }} onChange={handleGaleriaUpload} />
+              </div>
             </div>
 
             <div className={styles.modalActions}>
