@@ -1,4 +1,5 @@
 ﻿import { useEffect, useState } from 'react'
+import { Helmet } from 'react-helmet-async'
 import { useNavigate, Link } from 'react-router-dom'
 import { useAuthStore } from '@/shared/store/authStore'
 import { useConfirm } from '../hooks/useConfirm'
@@ -9,6 +10,7 @@ import {
   vaciarCarrito,
   type CarritoResponse,
 } from '../services/carritoService'
+import { validarCupon } from '../services/adminService'
 import Navbar from '../components/Navbar'
 import styles from '../styles/Carrito.module.css'
 
@@ -21,6 +23,14 @@ function Carrito() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const { confirm, ConfirmModal } = useConfirm()
+
+  const [codigoCupon, setCodigoCupon] = useState('')
+  const [cuponAplicado, setCuponAplicado] = useState<{ codigo: string; descuentoPorcentaje: number } | null>(() => {
+    const raw = sessionStorage.getItem('cupon_aplicado')
+    return raw ? JSON.parse(raw) : null
+  })
+  const [cuponLoading, setCuponLoading] = useState(false)
+  const [cuponError, setCuponError] = useState<string | null>(null)
 
   useEffect(() => {
     cargarCarrito()
@@ -68,13 +78,41 @@ function Carrito() {
     }
   }
 
+  const handleAplicarCupon = async () => {
+    if (!codigoCupon.trim()) return
+    setCuponLoading(true)
+    setCuponError(null)
+    try {
+      const c = await validarCupon(codigoCupon.trim())
+      setCuponAplicado(c)
+      sessionStorage.setItem('cupon_aplicado', JSON.stringify(c))
+      setCodigoCupon('')
+    } catch (err: unknown) {
+      setCuponError((err as { response?: { data?: { message?: string } } })?.response?.data?.message || 'Cupón no válido')
+    } finally {
+      setCuponLoading(false)
+    }
+  }
+
+  const handleQuitarCupon = () => {
+    setCuponAplicado(null)
+    sessionStorage.removeItem('cupon_aplicado')
+  }
+
   const formatPrecio = (precio: number) =>
     `$${precio.toLocaleString('es-CL')}`
+
+  const totalConDescuento = carrito && cuponAplicado
+    ? Math.round(carrito.total * (1 - cuponAplicado.descuentoPorcentaje / 100))
+    : carrito?.total ?? 0
 
   if (loading) return <div className={styles.loading}>Cargando carrito...</div>
 
   return (
     <div className={styles.wrapper}>
+      <Helmet>
+        <title>Mi Carrito | Nexyra</title>
+      </Helmet>
       {ConfirmModal}
       <Navbar />
 
@@ -175,17 +213,52 @@ function Carrito() {
                 <div className={styles.resumenRows}>
                   <div className={styles.resumenRow}>
                     <span>Subtotal ({carrito.totalItems} items)</span>
-                    <span>{formatPrecio(carrito.total)}</span>
+                    <span style={cuponAplicado ? { textDecoration: 'line-through', opacity: 0.5 } : undefined}>
+                      {formatPrecio(carrito.total)}
+                    </span>
                   </div>
+                  {cuponAplicado && (
+                    <div className={styles.resumenRow} style={{ color: '#4ade80' }}>
+                      <span>Cupón {cuponAplicado.codigo} ({cuponAplicado.descuentoPorcentaje}%)</span>
+                      <span>-{formatPrecio(carrito.total - totalConDescuento)}</span>
+                    </div>
+                  )}
                   <div className={styles.resumenRow}>
                     <span>Envío</span>
                     <span className={styles.gratis}>Gratis</span>
                   </div>
                 </div>
 
+                {/* ─── Input de cupón ─── */}
+                {!cuponAplicado ? (
+                  <div className={styles.cuponBox}>
+                    <input
+                      type="text"
+                      className={styles.cuponInput}
+                      placeholder="Código de cupón"
+                      value={codigoCupon}
+                      onChange={e => { setCodigoCupon(e.target.value.toUpperCase()); setCuponError(null) }}
+                      onKeyDown={e => e.key === 'Enter' && handleAplicarCupon()}
+                    />
+                    <button
+                      className={styles.cuponBtn}
+                      onClick={handleAplicarCupon}
+                      disabled={cuponLoading || !codigoCupon.trim()}
+                    >
+                      {cuponLoading ? '...' : 'Aplicar'}
+                    </button>
+                    {cuponError && <p className={styles.cuponError}>{cuponError}</p>}
+                  </div>
+                ) : (
+                  <div className={styles.cuponAplicado}>
+                    <span>✓ Cupón <strong>{cuponAplicado.codigo}</strong> aplicado</span>
+                    <button className={styles.cuponQuitarBtn} onClick={handleQuitarCupon}>Quitar</button>
+                  </div>
+                )}
+
                 <div className={styles.resumenTotal}>
                   <span>Total</span>
-                  <span>{formatPrecio(carrito.total)}</span>
+                  <span>{formatPrecio(totalConDescuento)}</span>
                 </div>
 
                 <button

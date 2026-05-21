@@ -1,7 +1,9 @@
 ﻿import { useEffect, useState } from 'react'
+import { Helmet } from 'react-helmet-async'
 import { Link } from 'react-router-dom'
 import { useAuthStore } from '@/shared/store/authStore'
 import { getMisPedidos, type Pedido } from '../services/carritoService'
+import { solicitarDevolucion, getMisDevoluciones, type Devolucion } from '../services/adminService'
 import axios from 'axios'
 import Navbar from '../components/Navbar'
 import styles from '../styles/MisPedidos.module.css'
@@ -32,6 +34,11 @@ function MisPedidos() {
   const [pedidos, setPedidos] = useState<Pedido[]>([])
   const [loading, setLoading] = useState(true)
   const [expandido, setExpandido] = useState<number | null>(null)
+  const [devoluciones, setDevoluciones] = useState<Devolucion[]>([])
+  const [motivoDevolucion, setMotivoDevolucion] = useState('')
+  const [pedidoDevolucion, setPedidoDevolucion] = useState<number | null>(null)
+  const [enviandoDevolucion, setEnviandoDevolucion] = useState(false)
+  const [devolucionMsg, setDevolucionMsg] = useState<{ id: number; ok: boolean; texto: string } | null>(null)
 
   // Estados para Invitados (Buscador)
   const [pedidoId, setPedidoId] = useState('')
@@ -42,13 +49,30 @@ function MisPedidos() {
   useEffect(() => {
     // Solo cargamos la lista automática si el usuario está logueado
     if (isAuthenticated) {
-      getMisPedidos()
-        .then(setPedidos)
+      Promise.all([getMisPedidos(), getMisDevoluciones()])
+        .then(([p, d]) => { setPedidos(p); setDevoluciones(d) })
         .finally(() => setLoading(false))
     } else {
       setLoading(false)
     }
   }, [isAuthenticated])
+
+  const handleSolicitarDevolucion = async (pedidoId: number) => {
+    if (!motivoDevolucion.trim()) return
+    setEnviandoDevolucion(true)
+    try {
+      const dev = await solicitarDevolucion(pedidoId, motivoDevolucion)
+      setDevoluciones(prev => [...prev, dev])
+      setPedidoDevolucion(null)
+      setMotivoDevolucion('')
+      setDevolucionMsg({ id: pedidoId, ok: true, texto: 'Solicitud enviada. Te contactaremos pronto.' })
+    } catch (err: unknown) {
+      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message || 'Error al enviar la solicitud'
+      setDevolucionMsg({ id: pedidoId, ok: false, texto: msg })
+    } finally {
+      setEnviandoDevolucion(false)
+    }
+  }
 
   const formatPrecio = (precio: number) =>
     `$${precio.toLocaleString('es-CL')}`
@@ -160,6 +184,9 @@ function MisPedidos() {
   // ─── VISTA 2: USUARIO REGISTRADO (Tu diseño original con CSS Modules) ───
   return (
     <>
+      <Helmet>
+        <title>Mis Pedidos | Nexyra</title>
+      </Helmet>
       <Navbar />
       <div className={styles.page}>
       <div className={styles.header}>
@@ -252,6 +279,56 @@ function MisPedidos() {
                           <span className={styles.totalFinal}>{formatPrecio(pedido.total)}</span>
                         </div>
                       </div>
+
+                      {/* Botón de devolución para pedidos ENTREGADO */}
+                      {pedido.estado === 'ENTREGADO' && (() => {
+                        const devExistente = devoluciones.find(d => d.pedidoId === pedido.id)
+                        const estadoColores: Record<string, string> = { PENDIENTE: '#fbbf24', APROBADA: '#4ade80', RECHAZADA: '#f87171' }
+                        const estadoLabels: Record<string, string> = { PENDIENTE: 'Pendiente de revisión', APROBADA: 'Devolución aprobada', RECHAZADA: 'Devolución rechazada' }
+                        if (devExistente) return (
+                          <div className={styles.devolucionEstado}>
+                            <span style={{ color: estadoColores[devExistente.estado] }}>
+                              {estadoLabels[devExistente.estado]}
+                            </span>
+                            {devExistente.adminNota && (
+                              <span className={styles.adminNota}>Nota: {devExistente.adminNota}</span>
+                            )}
+                          </div>
+                        )
+                        if (devolucionMsg?.id === pedido.id) return (
+                          <p className={styles.devolucionMsg} style={{ color: devolucionMsg.ok ? '#4ade80' : '#f87171' }}>
+                            {devolucionMsg.texto}
+                          </p>
+                        )
+                        if (pedidoDevolucion === pedido.id) return (
+                          <div className={styles.devolucionForm}>
+                            <textarea
+                              className={styles.devolucionTextarea}
+                              placeholder="Describe el motivo de la devolución..."
+                              value={motivoDevolucion}
+                              onChange={e => setMotivoDevolucion(e.target.value)}
+                              rows={3}
+                            />
+                            <div className={styles.devolucionBtns}>
+                              <button
+                                className={styles.btnEnviarDevolucion}
+                                onClick={() => handleSolicitarDevolucion(pedido.id)}
+                                disabled={enviandoDevolucion || !motivoDevolucion.trim()}
+                              >
+                                {enviandoDevolucion ? 'Enviando...' : 'Enviar solicitud'}
+                              </button>
+                              <button className={styles.btnCancelarDevolucion} onClick={() => setPedidoDevolucion(null)}>
+                                Cancelar
+                              </button>
+                            </div>
+                          </div>
+                        )
+                        return (
+                          <button className={styles.btnDevolucion} onClick={() => setPedidoDevolucion(pedido.id)}>
+                            Solicitar devolución
+                          </button>
+                        )
+                      })()}
                     </>
                   )
                 })()}

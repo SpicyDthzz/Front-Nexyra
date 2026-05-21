@@ -1,4 +1,5 @@
 ﻿import { useEffect, useState, useMemo } from 'react'
+import { Helmet } from 'react-helmet-async'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuthStore } from '@/shared/store/authStore'
 import { getProductos, buscarProductos, type Producto } from '../services/productoService'
@@ -65,10 +66,12 @@ function Tienda() {
   const [busqueda, setBusqueda] = useState('')
   const [categoriaActiva, setCategoriaActiva] = useState('Todos')
   
-  const [mostrarFiltros, setMostrarFiltros] = useState(false) 
+  const [mostrarFiltros, setMostrarFiltros] = useState(false)
   const [soloStock, setSoloStock] = useState(false)
   const [precioMax, setPrecioMax] = useState<number>(0)
   const [maxPosible, setMaxPosible] = useState<number>(0)
+  const [paginaActual, setPaginaActual] = useState(1)
+  const PRODUCTOS_POR_PAGINA = 12
 
   const [error, setError] = useState<string | null>(null)
 
@@ -122,6 +125,7 @@ function Tienda() {
   }, [productos])
 
   const productosFiltrados = useMemo(() => {
+    setPaginaActual(1)
     return productos.filter(p => {
       const matchesCat = categoriaActiva === 'Todos' || p.categoria?.trim() === categoriaActiva
       const matchesStock = soloStock ? p.stock > 0 : true
@@ -213,13 +217,17 @@ function Tienda() {
 
   return (
     <div className={styles.page}>
-      <div 
+      <Helmet>
+        <title>Tienda de Componentes | Nexyra</title>
+        <meta name="description" content="Compra componentes de PC, memorias RAM, procesadores, GPUs y más en Nexyra. Precios competitivos y envío gratis." />
+      </Helmet>
+      <div
         className={`${styles.sidebarOverlay} ${mostrarFiltros ? styles.overlayVisible : ''}`}
         onClick={() => setMostrarFiltros(false)}
       />
 
       <header className={styles.header}>
-        <Link to="/" className={styles.logo}>Spicy<span className={styles.accent}>Techzz</span></Link>
+        <Link to="/" className={styles.logo}>Nex<span className={styles.accent}>yra</span></Link>
         <div className={styles.searchBar}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           <input type="text" placeholder="¿Qué buscas hoy?" value={busqueda} onChange={e => setBusqueda(e.target.value)} className={styles.searchInput} />
@@ -302,20 +310,48 @@ function Tienda() {
                   </div>
                 </div>
               ))
-            ) : (
-              <div className={styles.grid}>
-                {productosFiltrados.length > 0 ? (
-                   productosFiltrados.map(p => <ProductoCard key={p.id} producto={p} onAgregar={handleAgregar} onVerDetalle={abrirDetalle} />)
-                ) : (
-                  <div className={styles.noResults}>
-                    <p>No hay productos que coincidan con los filtros.</p>
-                    <button className={styles.resetBtn} onClick={() => { setCategoriaActiva('Todos'); setPrecioMax(maxPosible); setSoloStock(false); setBusqueda(''); }}>
-                      Limpiar todos los filtros
-                    </button>
+            ) : (() => {
+              const totalPaginas = Math.ceil(productosFiltrados.length / PRODUCTOS_POR_PAGINA)
+              const inicio = (paginaActual - 1) * PRODUCTOS_POR_PAGINA
+              const productosPagina = productosFiltrados.slice(inicio, inicio + PRODUCTOS_POR_PAGINA)
+              return (
+                <>
+                  <div className={styles.grid}>
+                    {productosFiltrados.length > 0 ? (
+                      productosPagina.map(p => <ProductoCard key={p.id} producto={p} onAgregar={handleAgregar} onVerDetalle={abrirDetalle} />)
+                    ) : (
+                      <div className={styles.noResults}>
+                        <p>No hay productos que coincidan con los filtros.</p>
+                        <button className={styles.resetBtn} onClick={() => { setCategoriaActiva('Todos'); setPrecioMax(maxPosible); setSoloStock(false); setBusqueda(''); }}>
+                          Limpiar todos los filtros
+                        </button>
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
-            )}
+                  {totalPaginas > 1 && (
+                    <div className={styles.paginacion}>
+                      <button
+                        className={styles.paginaBtn}
+                        onClick={() => setPaginaActual(p => Math.max(1, p - 1))}
+                        disabled={paginaActual === 1}
+                      >←</button>
+                      {Array.from({ length: totalPaginas }, (_, i) => i + 1).map(n => (
+                        <button
+                          key={n}
+                          className={`${styles.paginaBtn} ${n === paginaActual ? styles.paginaBtnActiva : ''}`}
+                          onClick={() => setPaginaActual(n)}
+                        >{n}</button>
+                      ))}
+                      <button
+                        className={styles.paginaBtn}
+                        onClick={() => setPaginaActual(p => Math.min(totalPaginas, p + 1))}
+                        disabled={paginaActual === totalPaginas}
+                      >→</button>
+                    </div>
+                  )}
+                </>
+              )
+            })()}
           </>
         )}
       </div>
@@ -324,8 +360,15 @@ function Tienda() {
         <div className={`${styles.detalleOverlay} ${cerrando ? styles.detalleOverlayCerrando : ''}`} onClick={cerrarDetalle}>
           <div className={styles.detalleWrap} onClick={e => e.stopPropagation()}>
 
-            {/* Botón cerrar */}
+            {/* Botón cerrar + enlace a página propia */}
             <div className={styles.detalleCerrar}>
+              <Link
+                to={`/producto/${productoSeleccionado.id}`}
+                className={styles.detalleVerPagina}
+                onClick={cerrarDetalle}
+              >
+                Ver página completa ↗
+              </Link>
               <button className={styles.detalleCerrarBtn} onClick={cerrarDetalle}>✕</button>
             </div>
 

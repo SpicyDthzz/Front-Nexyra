@@ -1,0 +1,237 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.loading {
+  color: var(--gray);
+  padding: 2rem;
+  text-align: center;
+}
+
+.errorMsg {
+  background: rgba(248,113,113,0.1);
+  border: 1px solid rgba(248,113,113,0.2);
+  color: #f87171;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+}
+
+.empty {
+  color: var(--gray);
+  text-align: center;
+  padding: 3rem 1rem;
+}
+
+/* ─── Filtros ─── */
+.filtros {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.filtroBtn {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 1rem;
+  background: var(--dark2);
+  border: 1px solid var(--border);
+  color: var(--gray);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.filtroBtn:hover { border-color: var(--purple-border); color: var(--white); }
+
+.filtroBtnActivo {
+  background: var(--purple-bg);
+  border-color: var(--purple-border);
+  color: var(--purple-light);
+}
+
+.filtroBadge {
+  background: var(--purple);
+  color: var(--white);
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 0.1rem 0.45rem;
+  border-radius: 100px;
+}
+
+/* ─── Lista ─── */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.card {
+  background: var(--dark2);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  transition: border-color 0.2s;
+}
+
+.cardPendiente { border-left: 3px solid #fbbf24; }
+.cardGestionada { border-left: 3px solid #4ade80; opacity: 0.75; }
+
+/* ─── Header de la card ─── */
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.cardCliente {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.cardNombre {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.cardEmail {
+  font-size: 0.78rem;
+  color: var(--gray);
+}
+
+.cardTelefono {
+  font-size: 0.78rem;
+  color: var(--gray);
+}
+
+.cardMeta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.3rem;
+}
+
+.badgePendiente {
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 0.2rem 0.65rem;
+  border-radius: 100px;
+  background: rgba(251,191,36,0.1);
+  color: #fbbf24;
+  border: 1px solid rgba(251,191,36,0.2);
+  text-transform: uppercase;
+}
+
+.badgeGestionada {
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 0.2rem 0.65rem;
+  border-radius: 100px;
+  background: rgba(74,222,128,0.1);
+  color: #4ade80;
+  border: 1px solid rgba(74,222,128,0.2);
+  text-transform: uppercase;
+}
+
+.cardFecha {
+  font-size: 0.72rem;
+  color: var(--gray);
+}
+
+/* ─── Specs ─── */
+.specs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0.5rem;
+}
+
+.specItem {
+  background: var(--dark3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.specLabel {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--purple-light);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.specValor {
+  font-size: 0.82rem;
+  color: var(--white);
+}
+
+/* ─── Notas ─── */
+.notas {
+  background: var(--dark3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 0.85rem;
+  font-size: 0.82rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  color: var(--gray);
+}
+
+.notasLabel {
+  font-weight: 600;
+  font-size: 0.72rem;
+  color: var(--white);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* ─── Acciones ─── */
+.acciones {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.btnGestionar {
+  padding: 0.5rem 1.1rem;
+  background: rgba(74,222,128,0.1);
+  border: 1px solid rgba(74,222,128,0.2);
+  color: #4ade80;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btnGestionar:hover:not(:disabled) { background: rgba(74,222,128,0.2); }
+.btnGestionar:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.btnEliminar {
+  padding: 0.5rem 1.1rem;
+  background: rgba(248,113,113,0.06);
+  border: 1px solid rgba(248,113,113,0.15);
+  color: #f87171;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btnEliminar:hover:not(:disabled) { background: rgba(248,113,113,0.12); }
+.btnEliminar:disabled { opacity: 0.4; cursor: not-allowed; }

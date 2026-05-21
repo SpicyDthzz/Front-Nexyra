@@ -68,7 +68,7 @@ function Login() {
       <div className={styles.card}>
         {/* Logo */}
         <Link to="/" className={styles.logo}>
-          Spicy<span className={styles.accent}>Techzz</span>
+          Nex<span className={styles.accent}>yra</span>
         </Link>
 
         <h1 className={styles.title}>Bienvenido de vuelta</h1>

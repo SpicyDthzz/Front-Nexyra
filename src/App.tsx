@@ -1,7 +1,13 @@
 import AppRouter from './router/AppRouter'
+import CursorGlow from './components/CursorGlow'
 
 function App() {
-  return <AppRouter />
+  return (
+    <>
+      <CursorGlow />
+      <AppRouter />
+    </>
+  )
 }
 
 export default App

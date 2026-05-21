@@ -11,7 +11,7 @@ function PageLoader() {
       <div className={styles.spinner}>
         <div className={styles.ring} />
         <span className={styles.logo}>
-          Spicy<span className={styles.accent}>Techzz</span>
+          Nex<span className={styles.accent}>yra</span>
         </span>
       </div>
     </div>

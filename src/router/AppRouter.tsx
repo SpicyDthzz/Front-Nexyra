@@ -28,6 +28,7 @@ import RecuperarPassword from '../pages/RecuperarPassword'
 // Products
 import Tienda from '../pages/Tienda'
 import EquiposMontados from '../pages/EquiposMontados'
+import ProductoDetalle from '../pages/ProductoDetalle'
 
 // Cart & Payment
 import Carrito from '../pages/Carrito'
@@ -88,6 +89,7 @@ function AnimatedRoutes() {
 
         {/* Tienda */}
         <Route path="/tienda" element={<Tienda />} />
+        <Route path="/producto/:id" element={<ProductoDetalle />} />
         <Route path="/equipos" element={<EquiposMontados />} />
 
         {/* Carrito y Checkout */}

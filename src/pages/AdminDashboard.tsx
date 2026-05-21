@@ -13,10 +13,13 @@ import AdminProductos from './AdminProductos'
 import AdminPedidosPanel from './AdminPedidosPanel'
 import AdminTaller from './AdminTaller'
 import AdminContacto from './AdminContacto'
+import AdminCupones from './AdminCupones'
+import AdminDevoluciones from './AdminDevoluciones'
+import AdminPcCustom from './AdminPcCustom'
 
 import styles from '../styles/AdminDashboard.module.css'
 
-type Seccion = 'resumen' | 'usuarios' | 'productos' | 'equipos' | 'pedidos' | 'taller' | 'contacto'
+type Seccion = 'resumen' | 'usuarios' | 'productos' | 'equipos' | 'pedidos' | 'taller' | 'contacto' | 'cupones' | 'devoluciones' | 'pc_custom'
 
 function AdminDashboard() {
   const navigate = useNavigate()
@@ -71,6 +74,9 @@ function AdminDashboard() {
     pedidos:   'Gestión de pedidos',
     taller:    'Taller Técnico',
     contacto:  'Mensajes de Contacto',
+    cupones:      'Cupones de Descuento',
+    devoluciones: 'Gestión de Devoluciones',
+    pc_custom:    'Solicitudes PC a Medida',
   }
 
   return (
@@ -78,7 +84,7 @@ function AdminDashboard() {
 
       {/* ─── SIDEBAR ─── */}
       <aside className={styles.sidebar}>
-        <div className={styles.sidebarLogo}>Spicy<span className={styles.accent}>Techzz</span></div>
+        <div className={styles.sidebarLogo}>Nex<span className={styles.accent}>yra</span></div>
         <nav className={styles.sidebarNav}>
           <button
             className={`${styles.navItem} ${seccion === 'resumen' ? styles.active : ''}`}
@@ -155,6 +161,34 @@ function AdminDashboard() {
               <span className={styles.badge_count}>{mensajesNoLeidos}</span>
             )}
           </button>
+          <button
+            className={`${styles.navItem} ${seccion === 'cupones' ? styles.active : ''}`}
+            onClick={() => setSeccion('cupones')}
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+              <path d="M20 12v10H4V12"/><path d="M22 7H2v5h20V7z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>
+            </svg>
+            Cupones
+          </button>
+          <button
+            className={`${styles.navItem} ${seccion === 'devoluciones' ? styles.active : ''}`}
+            onClick={() => setSeccion('devoluciones')}
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.73"/>
+            </svg>
+            Devoluciones
+          </button>
+          <button
+            className={`${styles.navItem} ${seccion === 'pc_custom' ? styles.active : ''}`}
+            onClick={() => setSeccion('pc_custom')}
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+              <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+              <path d="M9 8h6M9 11h4"/>
+            </svg>
+            PC a Medida
+          </button>
         </nav>
         <div className={styles.sidebarFooter}>
           <div className={styles.adminInfo}>
@@ -181,7 +215,7 @@ function AdminDashboard() {
         <div className={styles.header}>
           <div>
             <h1 className={styles.title}>{tituloSeccion[seccion]}</h1>
-            <p className={styles.subtitle}>Panel de administración SpicyTechzz</p>
+            <p className={styles.subtitle}>Panel de administración Nexyra</p>
           </div>
           <div style={{ display: 'flex', gap: '0.75rem' }}>
             <button className={styles.backBtn} onClick={() => navigate('/')}>← Volver al inicio</button>
@@ -335,6 +369,46 @@ function AdminDashboard() {
               </div>
             </>
           )}
+          {seccion === 'devoluciones' && (
+            <>
+              <div className={styles.stat}>
+                <span className={styles.statVal}>—</span>
+                <span className={styles.statLabel}>Total solicitudes</span>
+              </div>
+              <div className={styles.stat}>
+                <span className={styles.statVal}>—</span>
+                <span className={styles.statLabel}>Pendientes</span>
+              </div>
+              <div className={styles.stat}>
+                <span className={styles.statVal}>—</span>
+                <span className={styles.statLabel}>Aprobadas</span>
+              </div>
+              <div className={styles.stat}>
+                <span className={styles.statVal}>—</span>
+                <span className={styles.statLabel}>Rechazadas</span>
+              </div>
+            </>
+          )}
+          {seccion === 'pc_custom' && (
+            <>
+              <div className={styles.stat}>
+                <span className={styles.statVal}>—</span>
+                <span className={styles.statLabel}>Total solicitudes</span>
+              </div>
+              <div className={styles.stat}>
+                <span className={styles.statVal}>—</span>
+                <span className={styles.statLabel}>Pendientes</span>
+              </div>
+              <div className={styles.stat}>
+                <span className={styles.statVal}>—</span>
+                <span className={styles.statLabel}>Gestionadas</span>
+              </div>
+              <div className={styles.stat}>
+                <span className={styles.statVal}>—</span>
+                <span className={styles.statLabel}>Esta semana</span>
+              </div>
+            </>
+          )}
         </div>
 
         {/* ─── RENDERIZADO DE SECCIONES ─── */}
@@ -397,6 +471,12 @@ function AdminDashboard() {
             loading={loadingMensajes}
           />
         )}
+
+        {seccion === 'cupones' && <AdminCupones />}
+
+        {seccion === 'devoluciones' && <AdminDevoluciones />}
+
+        {seccion === 'pc_custom' && <AdminPcCustom />}
 
       </main>
     </div>

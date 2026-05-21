@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react'
 import {
   getMisEquipos, registrarEquipoAdmin, agregarIntervencionAdmin, actualizarIntervencion,
-  getDetallesEquipo, registrarEquipoExterno,
+  getDetallesEquipo, registrarEquipoExterno, actualizarEstadoEquipo,
   type Equipo, type Intervencion
 } from '../services/historialService'
 import { type UsuarioAdmin } from '../services/adminService'
@@ -12,6 +12,14 @@ interface AdminTallerProps {
 }
 
 const TIPO_EQUIPO_OPTIONS = ['NOTEBOOK', 'DESKTOP', 'CONSOLA', 'OTRO']
+
+const ESTADOS_TALLER: Record<string, string> = {
+  RECIBIDO:      'Recibido',
+  EN_DIAGNOSTICO:'En diagnóstico',
+  EN_REPARACION: 'En reparación',
+  LISTO:         'Listo para retirar',
+  ENTREGADO:     'Entregado',
+}
 
 export default function AdminTaller({ usuarios }: AdminTallerProps) {
   const [busqueda, setBusqueda] = useState('')
@@ -43,6 +51,7 @@ export default function AdminTaller({ usuarios }: AdminTallerProps) {
   const [editIntForm, setEditIntForm] = useState({
     problemaReportado: '', diagnostico: '', solucionAplicada: '', precio: 0, tecnicoResponsable: ''
   })
+  const [cambiandoEstado, setCambiandoEstado] = useState<number | null>(null)
 
   // Filtrar usuarios por nombre o email (parcial, case-insensitive)
   const sugerencias = useMemo(() => {
@@ -169,6 +178,19 @@ export default function AdminTaller({ usuarios }: AdminTallerProps) {
     }
   }
 
+  const handleCambiarEstado = async (equipo: Equipo, nuevoEstado: string) => {
+    setCambiandoEstado(equipo.id)
+    try {
+      const actualizado = await actualizarEstadoEquipo(equipo.id, nuevoEstado)
+      setEquiposUsuario(prev => prev.map(e => e.id === equipo.id ? { ...e, estado: actualizado.estado } : e))
+      mostrarExito(`Estado actualizado a "${ESTADOS_TALLER[nuevoEstado] ?? nuevoEstado}"`)
+    } catch (err: any) {
+      setError(err.message)
+    } finally {
+      setCambiandoEstado(null)
+    }
+  }
+
   const abrirHistorial = async (equipo: Equipo) => {
     setEquipoSeleccionado(equipo)
     try {
@@ -275,6 +297,18 @@ export default function AdminTaller({ usuarios }: AdminTallerProps) {
                   <div className={styles.specsBox}>
                     <strong>Especificaciones:</strong> {eq.especificaciones || 'No especificadas'}<br /><br />
                     <strong>Observaciones:</strong> {eq.observaciones || 'Ninguna'}
+                  </div>
+                  <div className={styles.equipoActions}>
+                    <select
+                      className={styles.estadoSelect}
+                      value={eq.estado ?? 'RECIBIDO'}
+                      disabled={cambiandoEstado === eq.id}
+                      onChange={e => handleCambiarEstado(eq, e.target.value)}
+                    >
+                      {Object.entries(ESTADOS_TALLER).map(([val, label]) => (
+                        <option key={val} value={val}>{label}</option>
+                      ))}
+                    </select>
                   </div>
                   <div className={styles.equipoActions}>
                     <button className={styles.btnAction} onClick={() => abrirHistorial(eq)}>

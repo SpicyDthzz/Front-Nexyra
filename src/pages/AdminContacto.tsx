@@ -20,6 +20,8 @@ interface Grupo {
   mensajes: ContactoMensaje[]
 }
 
+const GRUPOS_POR_PAGINA = 10
+
 export default function AdminContacto({ mensajes, setMensajes, loading }: AdminContactoProps) {
   const [grupoExpandido, setGrupoExpandido] = useState<string | null>(null)
   const [expandido, setExpandido] = useState<number | null>(null)
@@ -28,6 +30,7 @@ export default function AdminContacto({ mensajes, setMensajes, loading }: AdminC
   const [enviando, setEnviando] = useState<number | null>(null)
   const [eliminando, setEliminando] = useState<number | null>(null)
   const [confirmDelete, setConfirmDelete] = useState<number | null>(null)
+  const [page, setPage] = useState(1)
 
   const grupos = useMemo<Grupo[]>(() => {
     const map = new Map<string, Grupo>()
@@ -40,6 +43,9 @@ export default function AdminContacto({ mensajes, setMensajes, loading }: AdminC
     })
     return Array.from(map.values())
   }, [mensajes])
+
+  const totalPages = Math.ceil(grupos.length / GRUPOS_POR_PAGINA) || 1
+  const gruposPaginados = grupos.slice((page - 1) * GRUPOS_POR_PAGINA, page * GRUPOS_POR_PAGINA)
 
   const update = (updated: ContactoMensaje) =>
     setMensajes(mensajes.map(m => m.id === updated.id ? updated : m))
@@ -81,7 +87,7 @@ export default function AdminContacto({ mensajes, setMensajes, loading }: AdminC
   return (
     <div className={styles.wrapper}>
       <div className={styles.list}>
-        {grupos.map(grupo => {
+        {gruposPaginados.map(grupo => {
           const isGrupoOpen = grupoExpandido === grupo.email
           const inicial = grupo.nombre.charAt(0).toUpperCase()
           const nuevosEnGrupo = grupo.mensajes.filter(m => m.estado === 'NUEVO').length
@@ -257,6 +263,20 @@ export default function AdminContacto({ mensajes, setMensajes, loading }: AdminC
           )
         })}
       </div>
+
+      {totalPages > 1 && (
+        <div className={styles.pagination}>
+          <button className={styles.pageBtn} onClick={() => setPage(p => p - 1)} disabled={page === 1}>
+            ← Anterior
+          </button>
+          <span style={{ fontSize: '0.85rem', color: 'var(--gray)' }}>
+            Página {page} de {totalPages}
+          </span>
+          <button className={styles.pageBtn} onClick={() => setPage(p => p + 1)} disabled={page === totalPages}>
+            Siguiente →
+          </button>
+        </div>
+      )}
     </div>
   )
 }

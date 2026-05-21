@@ -6,7 +6,7 @@ const CentroAyuda = () => {
     {
       categoria: "Pedidos",
       pregunta: "¿Cómo se realizo una compra?",
-      respuesta: "Selecciona tus productos en la Tienda, añádelos al carrito y sigue los pasos de pago. Recibirás un correo de confirmación de SpicyTechzz inmediatamente."
+      respuesta: "Selecciona tus productos en la Tienda, añádelos al carrito y sigue los pasos de pago. Recibirás un correo de confirmación de Nexyra inmediatamente."
     },
     {
       categoria: "Servicios",

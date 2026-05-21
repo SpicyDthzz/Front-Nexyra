@@ -19,7 +19,7 @@ const Terminos = () => {
           </section>
           <section>
             <h3 style={{ color: 'var(--white)', marginBottom: '1rem', fontFamily: 'var(--font-display)' }}>3. Envíos y Retiros</h3>
-            <p>Los plazos de envío indicados son estimativos. SpicyTechzz no se responsabiliza por retrasos derivados de información de domicilio incorrecta o incompleta proporcionada por el cliente.</p>
+            <p>Los plazos de envío indicados son estimativos. Nexyra no se responsabiliza por retrasos derivados de información de domicilio incorrecta o incompleta proporcionada por el cliente.</p>
           </section>
         </div>
       </main>

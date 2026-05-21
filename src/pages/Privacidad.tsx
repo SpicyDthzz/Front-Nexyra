@@ -12,7 +12,7 @@ const Privacidad = () => {
         <div style={{ marginTop: '2.5rem', color: 'var(--gray)', lineHeight: '1.8' }}>
           <section style={{ marginBottom: '2rem' }}>
             <h3 style={{ color: 'var(--white)', marginBottom: '1rem', fontFamily: 'var(--font-display)' }}>1. Recolección de Información</h3>
-            <p>En SpicyTechzz, recopilamos datos personales como nombre, correo electrónico y dirección de domicilio únicamente con el fin de prestar nuestros servicios técnicos y gestionar la entrega de productos adquiridos a través de nuestra tienda.</p>
+            <p>En Nexyra, recopilamos datos personales como nombre, correo electrónico y dirección de domicilio únicamente con el fin de prestar nuestros servicios técnicos y gestionar la entrega de productos adquiridos a través de nuestra tienda.</p>
           </section>
           <section style={{ marginBottom: '2rem' }}>
             <h3 style={{ color: 'var(--white)', marginBottom: '1rem', fontFamily: 'var(--font-display)' }}>2. Uso de los Datos</h3>

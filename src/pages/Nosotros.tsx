@@ -9,7 +9,7 @@ const Nosotros = () => {
       <Navbar />
       <main style={{ padding: '120px 20px', maxWidth: '1000px', margin: '0 auto', minHeight: '80vh' }}>
         <p className="section-tag">Empresa</p>
-        <h1 className="section-title">Sobre SpicyTechzz</h1>
+        <h1 className="section-title">Sobre Nexyra</h1>
         <div style={{ marginTop: '2.5rem', display: 'grid', gap: '2rem', color: 'var(--gray)' }}>
           <p>
             Fundado por <strong>SpicyDthzz y Orion</strong>, proximamente se completara este apartado.<strong> </strong> <strong></strong>

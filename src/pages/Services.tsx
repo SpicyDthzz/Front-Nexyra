@@ -1,6 +1,7 @@
+import { Link } from 'react-router-dom'
 import styles from '../styles/Services.module.css'
 
-const services = [
+const services: { title: string; desc: string; tag: string; icon: React.ReactNode; link?: string }[] = [
   {
     title: 'Formateo e instalación de S.O',
     desc: 'Instalación y configuración de Sistema Operativo Windows 10 u 11.',
@@ -27,6 +28,7 @@ const services = [
     title: 'Ensamblado de PC',
     desc: 'Armamos equipos según tus necesidades, ya sea para uso cotidiano de oficina, uso escolar, o con excelente rendimiento para el gaming actual',
     tag: 'Premium',
+    link: '/solicitar-pc',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
         <polyline points="16 3 21 3 21 8" />
@@ -92,8 +94,12 @@ function Services() {
               <div className={styles.icon}>{service.icon}</div>
               <h3 className={styles.cardTitle}>{service.title}</h3>
               <p className={styles.cardDesc}>{service.desc}</p>
-              {/* Usamos cardBadge para no chocar con el tag del header */}
               <span className={styles.cardBadge}>{service.tag}</span>
+              {service.link && (
+                <Link to={service.link} className={styles.cardLink}>
+                  Solicitar →
+                </Link>
+              )}
             </div>
           ))}
         </div>

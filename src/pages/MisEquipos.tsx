@@ -20,6 +20,22 @@ const tipoLabel: Record<string, string> = {
   OTRO:     'Otro',
 }
 
+const estadoTallerLabel: Record<string, string> = {
+  RECIBIDO:      'Recibido',
+  EN_DIAGNOSTICO:'En diagnóstico',
+  EN_REPARACION: 'En reparación',
+  LISTO:         'Listo para retirar',
+  ENTREGADO:     'Entregado',
+}
+
+const estadoTallerBadge: Record<string, string> = {
+  RECIBIDO:      'badgeRecibido',
+  EN_DIAGNOSTICO:'badgeDiagnostico',
+  EN_REPARACION: 'badgeReparacion',
+  LISTO:         'badgeListo',
+  ENTREGADO:     'badgeEntregado',
+}
+
 export default function MisEquipos() {
   const navigate = useNavigate();
   const { usuario, isAuthenticated } = useAuthStore();
@@ -101,8 +117,8 @@ export default function MisEquipos() {
                     </div>
 
                     <div className={styles.cardMeta}>
-                      <span className={`${styles.estadoBadge} ${equipo.estado === 'ACTIVO' ? styles.badgeActivo : styles.badgeInactivo}`}>
-                        {equipo.estado ?? 'ACTIVO'}
+                      <span className={`${styles.estadoBadge} ${styles[estadoTallerBadge[equipo.estado ?? ''] ?? 'badgeRecibido']}`}>
+                        {estadoTallerLabel[equipo.estado ?? ''] ?? equipo.estado ?? 'Recibido'}
                       </span>
                       <span className={`${styles.chevron} ${isOpen ? styles.chevronOpen : ''}`}>▼</span>
                     </div>

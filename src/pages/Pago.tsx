@@ -22,6 +22,8 @@ function Pago() {
   
   const [itemsCarrito, setItemsCarrito] = useState<any[]>([])
   const [total, setTotal] = useState<number>(0)
+  const [totalOriginal, setTotalOriginal] = useState<number>(0)
+  const [cuponAplicado, setCuponAplicado] = useState<{ codigo: string; descuentoPorcentaje: number } | null>(null)
   const [loading, setLoading] = useState(true)
   const [procesando, setProcesando] = useState(false)
   const [resultado, setResultado] = useState<PagoResponse | null>(null)
@@ -49,13 +51,23 @@ function Pago() {
   })
 
   useEffect(() => {
+    const raw = sessionStorage.getItem('cupon_aplicado')
+    if (raw) {
+      try { setCuponAplicado(JSON.parse(raw)) } catch { /* ignore */ }
+    }
+
     getCarrito()
       .then(data => {
         if (data.items.length === 0) {
           navigate('/carrito')
           return
         }
-        setTotal(data.total)
+        setTotalOriginal(data.total)
+        const cupon = raw ? JSON.parse(raw) : null
+        const totalConDesc = cupon
+          ? Math.round(data.total * (1 - cupon.descuentoPorcentaje / 100))
+          : data.total
+        setTotal(totalConDesc)
         setItemsCarrito(data.items)
       })
       .finally(() => setLoading(false))
@@ -109,13 +121,16 @@ function Pago() {
 
       if (res.estado === 'APROBADO') {
         try {
+          const codigoCupon = cuponAplicado?.codigo
           const pedidoReal = await confirmarPedido(
-            isAuthenticated ? guestData : guestData,
-            isAuthenticated ? [] : itemsCarrito
+            guestData,
+            isAuthenticated ? [] : itemsCarrito,
+            codigoCupon,
           );
           res.pedidoId = pedidoReal.numeroPedido ?? pedidoReal.id;
-        } catch (backendError: any) {
-          throw new Error("Error al registrar pedido en el servidor: " + backendError.message);
+          sessionStorage.removeItem('cupon_aplicado')
+        } catch (backendError: unknown) {
+          throw new Error("Error al registrar pedido en el servidor: " + (backendError as Error).message);
         }
       }
 
@@ -501,9 +516,18 @@ function Pago() {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1.2rem', marginBottom: '1.5rem' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', color: '#a1a1aa', fontSize: '1.05rem' }}>
                     <span>Subtotal ({totalItems} items)</span>
-                    <span style={{ color: '#f8fafc' }}>{formatPrecio(total)}</span>
+                    <span style={{ color: cuponAplicado ? '#a1a1aa' : '#f8fafc', textDecoration: cuponAplicado ? 'line-through' : 'none' }}>
+                      {formatPrecio(totalOriginal || total)}
+                    </span>
                   </div>
-                  
+
+                  {cuponAplicado && (
+                    <div style={{ display: 'flex', justifyContent: 'space-between', color: '#4ade80', fontSize: '1.05rem' }}>
+                      <span>Cupón {cuponAplicado.codigo} ({cuponAplicado.descuentoPorcentaje}%)</span>
+                      <span>-{formatPrecio(Math.round((totalOriginal || total) * cuponAplicado.descuentoPorcentaje / 100))}</span>
+                    </div>
+                  )}
+
                   <div style={{ display: 'flex', justifyContent: 'space-between', color: '#a1a1aa', fontSize: '1.05rem' }}>
                     <span>Envío</span>
                     <span style={{ color: '#4ade80', fontWeight: 500 }}>Gratis</span>

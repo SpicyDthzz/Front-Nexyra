@@ -1,0 +1,174 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  animation: fadeIn 0.3s ease-out;
+}
+
+.loading, .empty {
+  text-align: center;
+  color: var(--gray);
+  padding: 2.5rem;
+  font-size: 0.9rem;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.formCard {
+  background: var(--dark2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.formTitle {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0;
+  color: var(--white);
+}
+
+.form {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.input {
+  flex: 1;
+  min-width: 130px;
+  background: var(--dark3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.85rem;
+  color: var(--white);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.input:focus { border-color: var(--purple-light); }
+.input::placeholder { color: #555; }
+
+.crearBtn {
+  background: var(--purple);
+  color: var(--white);
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 1.25rem;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s;
+  flex-shrink: 0;
+}
+.crearBtn:hover:not(:disabled) { background: var(--purple2); }
+.crearBtn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.error { font-size: 0.78rem; color: #f87171; margin: 0; }
+
+.list { display: flex; flex-direction: column; gap: 0.5rem; }
+
+.cuponRow {
+  background: var(--dark2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 0.85rem 1.25rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  transition: border-color 0.2s;
+}
+.cuponRow:hover { border-color: var(--purple-border); }
+
+.cuponInfo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.codigo {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--purple-light);
+  letter-spacing: 0.04em;
+}
+
+.descuento {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #4ade80;
+}
+
+.expira {
+  font-size: 0.75rem;
+  color: var(--gray);
+}
+
+.estadoBadge {
+  font-size: 0.6rem;
+  font-weight: 700;
+  padding: 0.15rem 0.55rem;
+  border-radius: 100px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.activo   { background: rgba(34,197,94,0.1); color: #4ade80; border: 1px solid rgba(34,197,94,0.2); }
+.inactivo { background: rgba(255,255,255,0.04); color: var(--gray); border: 1px solid var(--border); }
+
+.cuponActions { display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0; }
+
+.confirmText { font-size: 0.78rem; color: #f87171; }
+
+.deleteBtn {
+  background: transparent;
+  color: #f87171;
+  border: 1px solid rgba(248,113,113,0.25);
+  border-radius: var(--radius-sm);
+  padding: 0.35rem 0.75rem;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.deleteBtn:hover { background: rgba(248,113,113,0.08); border-color: rgba(248,113,113,0.5); }
+
+.confirmBtn {
+  background: rgba(248,113,113,0.15);
+  color: #f87171;
+  border: 1px solid rgba(248,113,113,0.4);
+  border-radius: var(--radius-sm);
+  padding: 0.35rem 0.75rem;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.confirmBtn:hover { background: rgba(248,113,113,0.25); }
+
+.cancelBtn {
+  background: transparent;
+  color: var(--gray);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.35rem 0.75rem;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.cancelBtn:hover { color: var(--white); border-color: var(--purple-border); }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}

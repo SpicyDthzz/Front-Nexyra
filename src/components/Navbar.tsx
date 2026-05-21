@@ -2,7 +2,8 @@
 import { useState, useRef, useEffect } from 'react'
 import { useAuthStore } from '@/shared/store/authStore'
 import { usePageTransition } from '../lib/usePageTransition'
-import { useNotificationStore } from '../lib/notificationStore' 
+import { useNotificationStore } from '../lib/notificationStore'
+import { useAdminBell } from '../lib/useAdminBell'
 import styles from '../styles/Navbar.module.css'
 
 // --- SE MODIFICÓ: Un solo enlace de seguimiento universal para todos ---
@@ -22,7 +23,8 @@ function Navbar() {
   
   const mensaje = useNotificationStore((state) => state.mensaje)
   const visible = useNotificationStore((state) => state.visible)
-  
+  const pedidosPendientes = useAdminBell()
+
   const [menuAbierto, setMenuAbierto] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
 
@@ -47,7 +49,7 @@ function Navbar() {
   return (
     <nav className={styles.navbar}>
       <Link to="/" className={styles.logo}>
-        Spicy<span className={styles.accent}>Techzz</span>
+        Nex<span className={styles.accent}>yra</span>
       </Link>
 
       <div className={styles.navRight}>
@@ -125,6 +127,25 @@ function Navbar() {
             <div className={styles.authBtns}>
               <button className={styles.loginBtn} onClick={() => navigate('/login')}>Ingresar</button>
               <button className={styles.registerBtn} onClick={() => navigate('/register')}>Registrarse</button>
+            </div>
+          )}
+
+          {isAdmin && (
+            <div className={styles.bellWrapper}>
+              <button
+                className={styles.iconBtn}
+                aria-label="Pedidos pendientes"
+                onClick={() => navigate('/admin/pedidos')}
+                title={pedidosPendientes > 0 ? `${pedidosPendientes} pedido${pedidosPendientes > 1 ? 's' : ''} pendiente${pedidosPendientes > 1 ? 's' : ''}` : 'Sin pedidos pendientes'}
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                </svg>
+              </button>
+              {pedidosPendientes > 0 && (
+                <span className={styles.bellBadge}>{pedidosPendientes > 99 ? '99+' : pedidosPendientes}</span>
+              )}
             </div>
           )}
 

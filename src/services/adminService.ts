@@ -127,3 +127,64 @@ export async function cambiarRolUsuario(id: number, passwordAdmin: string): Prom
   const res = await api.patch(`/admin/usuarios/${id}/rol`, { passwordAdmin });
   return res.data.data;
 }
+
+// ─── Cupones ───
+export interface Cupon {
+  id: number
+  codigo: string
+  descuentoPorcentaje: number
+  activo: boolean
+  fechaExpiracion: string | null
+}
+
+export async function getCupones(): Promise<Cupon[]> {
+  const res = await api.get('/admin/cupones');
+  return res.data;
+}
+
+export async function crearCupon(data: { codigo: string; descuentoPorcentaje: number; fechaExpiracion?: string }): Promise<Cupon> {
+  const res = await api.post('/admin/cupones', data);
+  return res.data;
+}
+
+export async function eliminarCupon(id: number): Promise<void> {
+  await api.delete(`/admin/cupones/${id}`);
+}
+
+export async function validarCupon(codigo: string): Promise<{ codigo: string; descuentoPorcentaje: number }> {
+  const res = await api.post('/cupones/validar', { codigo });
+  return res.data;
+}
+
+// ─── Devoluciones ───
+export interface Devolucion {
+  id: number
+  pedidoId: number
+  numeroPedido: number
+  clienteNombre: string
+  clienteEmail: string
+  motivo: string
+  estado: 'PENDIENTE' | 'APROBADA' | 'RECHAZADA'
+  fechaSolicitud: string
+  adminNota: string
+}
+
+export async function solicitarDevolucion(pedidoId: number, motivo: string): Promise<Devolucion> {
+  const res = await api.post('/devoluciones', { pedidoId, motivo });
+  return res.data;
+}
+
+export async function getMisDevoluciones(): Promise<Devolucion[]> {
+  const res = await api.get('/devoluciones/mis-devoluciones');
+  return res.data;
+}
+
+export async function getTodasDevoluciones(): Promise<Devolucion[]> {
+  const res = await api.get('/admin/devoluciones');
+  return res.data;
+}
+
+export async function actualizarDevolucion(id: number, estado: string, adminNota?: string): Promise<Devolucion> {
+  const res = await api.patch(`/admin/devoluciones/${id}`, { estado, adminNota });
+  return res.data;
+}

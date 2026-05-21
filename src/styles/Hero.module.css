@@ -621,3 +621,24 @@
   .actions, .extraActions { justify-content: center; }
   .heroVisual { display: none; }
 }
+
+.heroCardBtn {
+  display: inline-block;
+  margin-top: 1rem;
+  padding: 0.5rem 1.1rem;
+  background: rgba(168,85,247,0.12);
+  border: 1px solid rgba(168,85,247,0.35);
+  color: #a78bfa;
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
+  font-family: var(--font-body);
+  font-weight: 500;
+  text-decoration: none;
+  transition: background 0.2s, border-color 0.2s;
+  align-self: flex-start;
+}
+
+.heroCardBtn:hover {
+  background: rgba(168,85,247,0.22);
+  border-color: rgba(168,85,247,0.6);
+}

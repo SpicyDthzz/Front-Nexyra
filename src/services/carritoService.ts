@@ -131,7 +131,7 @@ export async function vaciarCarrito(): Promise<void> {
 }
 
 // ─── Pedidos ───
-export async function confirmarPedido(datosInvitado: any = null, itemsCarrito: any[] = []): Promise<Pedido> {
+export async function confirmarPedido(datosInvitado: any = null, itemsCarrito: any[] = [], codigoCupon?: string): Promise<Pedido> {
   const payload = datosInvitado ? {
     nombre: datosInvitado.nombre,
     apellido: datosInvitado.apellido,
@@ -145,8 +145,9 @@ export async function confirmarPedido(datosInvitado: any = null, itemsCarrito: a
     items: itemsCarrito.map((item: any) => ({
       productoId: item.productoId,
       cantidad: item.cantidad
-    }))
-  } : {};
+    })),
+    ...(codigoCupon ? { codigoCupon } : {}),
+  } : { ...(codigoCupon ? { codigoCupon } : {}) };
 
   const res = await api.post('/pedidos/confirmar', payload);
   

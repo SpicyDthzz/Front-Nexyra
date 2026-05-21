@@ -478,6 +478,24 @@
   gap: 1rem;
 }
 
+/* ─── Selector de estado del taller ─── */
+.estadoSelect {
+  width: 100%;
+  background: var(--dark3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.45rem 0.75rem;
+  color: var(--white);
+  font-size: 0.8rem;
+  font-family: var(--font-body);
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.estadoSelect:hover:not(:disabled) { border-color: var(--purple-border); }
+.estadoSelect:focus { outline: none; border-color: var(--purple-light); }
+.estadoSelect:disabled { opacity: 0.5; cursor: not-allowed; }
+
 /* ─── Feedback éxito ─── */
 .exitoMsg {
   background: rgba(34,197,94,0.1);

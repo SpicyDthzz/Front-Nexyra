@@ -79,12 +79,15 @@ function Hero() {
                   { value: '50+', label: 'Trabajos' },
                   { value: '100%', label: 'Garantía' },
                 ].map((stat) => (
-                  <div key={stat.label} className={stat.label === 'Trabajos' ? styles.stat : styles.stat}>
+                  <div key={stat.label} className={styles.stat}>
                     <span className={styles.statVal}>{stat.value}</span>
                     <span className={styles.statLabel}>{stat.label}</span>
                   </div>
                 ))}
               </div>
+              <Link to="/solicitar-pc" className={styles.heroCardBtn}>
+                Solicitar mi PC →
+              </Link>
             </div>
           </div>
         </div>

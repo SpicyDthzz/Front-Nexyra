@@ -537,6 +537,175 @@
   margin-top: 0.5rem;
 }
 
+/* ─── Sección Mis Devoluciones ─── */
+.devList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.devCard {
+  background: var(--dark3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  transition: border-color 0.2s;
+}
+
+.devCard:hover { border-color: var(--purple-border); }
+
+.devCardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.2rem;
+}
+
+.devPedido {
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+
+.devBadge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 0.2rem 0.65rem;
+  border-radius: 100px;
+  border: 1px solid;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.devMotivo {
+  font-size: 0.82rem;
+  color: var(--gray);
+  margin: 0;
+  line-height: 1.5;
+}
+
+.devFecha {
+  font-size: 0.72rem;
+  color: var(--gray);
+}
+
+.devNota {
+  margin-top: 0.4rem;
+  padding: 0.6rem 0.85rem;
+  background: var(--purple-bg);
+  border: 1px solid var(--purple-border);
+  border-radius: var(--radius-sm);
+  font-size: 0.78rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.devNotaLabel {
+  font-weight: 600;
+  color: var(--purple-light);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* ─── Devoluciones inline en pedidos ─── */
+.devolucionEstado {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--border);
+  font-size: 0.82rem;
+}
+
+.devolucionNota {
+  color: var(--gray);
+  font-size: 0.78rem;
+}
+
+.devolucionMsg {
+  font-size: 0.82rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--border);
+  margin: 0;
+}
+
+.devolucionForm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.devolucionTextarea {
+  background: var(--dark);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.85rem;
+  color: var(--white);
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.devolucionTextarea:focus { border-color: var(--purple); }
+
+.devolucionBtns {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.btnEnviarDevolucion {
+  background: var(--purple);
+  color: var(--white);
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 1rem;
+  font-size: 0.8rem;
+  font-family: var(--font-body);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btnEnviarDevolucion:hover:not(:disabled) { background: var(--purple2); }
+.btnEnviarDevolucion:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.btnCancelarDevolucion {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--gray);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 1rem;
+  font-size: 0.8rem;
+  font-family: var(--font-body);
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.btnCancelarDevolucion:hover { border-color: var(--purple-border); color: var(--white); }
+
+.btnDevolucion {
+  align-self: flex-start;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--gray);
+  border-radius: var(--radius-sm);
+  padding: 0.45rem 1rem;
+  font-size: 0.78rem;
+  font-family: var(--font-body);
+  cursor: pointer;
+  margin-top: 0.5rem;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.btnDevolucion:hover { border-color: var(--purple-border); color: var(--purple-light); }
+
 /* ─── Responsive ─── */
 @media (max-width: 900px) {
   .container { grid-template-columns: 1fr; padding: 1.5rem 1rem; }

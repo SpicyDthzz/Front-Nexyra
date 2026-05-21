@@ -32,7 +32,7 @@ function Footer() {
           {/* ─── Marca ─── */}
           <div className={styles.brand}>
             <a href="#" className={styles.logo}>
-              Spicy<span className={styles.accent}>Techzz</span>
+              Nex<span className={styles.accent}>yra</span>
             </a>
             <p className={styles.brandDesc}>
               Soporte técnico en Santiago. Formateos,
@@ -81,7 +81,7 @@ function Footer() {
 
         {/* ─── Bottom ─── */}
         <div className={styles.bottom}>
-          <p>© 2026 SpicyTechzz — Todos los derechos reservados</p>
+          <p>© 2026 Nexyra — Todos los derechos reservados</p>
           <p>Santiago, Chile</p>
           <p>
             <Link to="/privacidad" className={styles.bottomLink}>Privacidad</Link>

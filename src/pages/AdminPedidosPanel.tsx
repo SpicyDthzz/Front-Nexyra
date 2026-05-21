@@ -29,11 +29,14 @@ const estadoBadgeClass: Record<string, string> = {
   CANCELADO:  styles.badgeCancelado,
 }
 
+const GRUPOS_POR_PAGINA = 10
+
 export default function AdminPedidosPanel({ pedidos, setPedidos, loading }: AdminPedidosPanelProps) {
   const [clienteExpandido, setClienteExpandido] = useState<string | null>(null)
   const [pedidoExpandido, setPedidoExpandido] = useState<number | null>(null)
   const [estadoCargando, setEstadoCargando] = useState<number | null>(null)
   const [estadoError, setEstadoError] = useState<{ id: number; msg: string } | null>(null)
+  const [page, setPage] = useState(1)
 
   // Agrupar pedidos por cliente
   const grupos = useMemo(() => {
@@ -67,6 +70,9 @@ export default function AdminPedidosPanel({ pedidos, setPedidos, loading }: Admi
     })
   }, [pedidos])
 
+  const totalPages = Math.ceil(grupos.length / GRUPOS_POR_PAGINA) || 1
+  const gruposPaginados = grupos.slice((page - 1) * GRUPOS_POR_PAGINA, page * GRUPOS_POR_PAGINA)
+
   const handleEstado = async (id: number, estado: string) => {
     setEstadoCargando(id)
     setEstadoError(null)
@@ -90,13 +96,44 @@ export default function AdminPedidosPanel({ pedidos, setPedidos, loading }: Admi
     setPedidoExpandido(prev => prev === id ? null : id)
   }
 
+  const exportarCSV = () => {
+    const headers = ['Pedido', 'Cliente', 'Email', 'Fecha', 'Estado', 'Total', 'Productos']
+    const rows = pedidos.map(p => [
+      p.numeroPedido ?? p.id,
+      p.clienteNombre ?? '—',
+      p.clienteEmail ?? '—',
+      new Date(p.fechaPedido).toLocaleDateString('es-CL'),
+      estadoLabel[p.estado] ?? p.estado,
+      p.total,
+      p.items.map(i => `${i.productoNombre} x${i.cantidad}`).join(' | '),
+    ])
+    const csv = [headers, ...rows]
+      .map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))
+      .join('\n')
+    const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `pedidos_${new Date().toISOString().split('T')[0]}.csv`
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
   if (loading) return <div className={styles.loading}>Cargando pedidos...</div>
   if (!pedidos.length) return <div className={styles.empty}>No hay pedidos registrados aún.</div>
 
   return (
     <div className={styles.wrapper}>
+      <div className={styles.csvRow}>
+        <span style={{ fontSize: '0.82rem', color: 'var(--gray)' }}>
+          {pedidos.length} pedido{pedidos.length !== 1 ? 's' : ''} en total
+        </span>
+        <button className={styles.csvBtn} onClick={exportarCSV}>
+          ↓ Exportar CSV
+        </button>
+      </div>
       <div className={styles.clienteList}>
-        {grupos.map(grupo => {
+        {gruposPaginados.map(grupo => {
           const totalGastado = grupo.pedidos.reduce((acc, p) => acc + p.total, 0)
           const isOpen = clienteExpandido === grupo.key
           const inicial = grupo.nombre.charAt(0).toUpperCase()
@@ -238,6 +275,20 @@ export default function AdminPedidosPanel({ pedidos, setPedidos, loading }: Admi
           )
         })}
       </div>
+
+      {totalPages > 1 && (
+        <div className={styles.pagination}>
+          <button className={styles.pageBtn} onClick={() => setPage(p => p - 1)} disabled={page === 1}>
+            ← Anterior
+          </button>
+          <span style={{ fontSize: '0.85rem', color: 'var(--gray)' }}>
+            Página {page} de {totalPages}
+          </span>
+          <button className={styles.pageBtn} onClick={() => setPage(p => p + 1)} disabled={page === totalPages}>
+            Siguiente →
+          </button>
+        </div>
+      )}
     </div>
   )
 }

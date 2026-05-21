@@ -11,7 +11,7 @@ const Garantias = () => {
         <h1 className="section-title">Garantía Incluida</h1>
         <div style={{ marginTop: '2.5rem', color: 'var(--gray)' }}>
           <p style={{ marginBottom: '2rem' }}>
-            En <strong>SpicyTechzz</strong>, la confianza de nuestros clientes es fundamental. Por ello, cada servicio se realiza con altos estándares de calidad.  
+            En <strong>Nexyra</strong>, la confianza de nuestros clientes es fundamental. Por ello, cada servicio se realiza con altos estándares de calidad.  
           </p>
           <ul style={{ display: 'grid', gap: '1.5rem', listStyle: 'none' }}>
             <li style={{ padding: '1.5rem', background: 'var(--dark2)', borderRadius: 'var(--radius-md)', borderLeft: '4px solid var(--purple)' }}>

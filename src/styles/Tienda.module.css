@@ -660,9 +660,19 @@
 
 .detalleCerrar {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
+  align-items: center;
   margin-bottom: 1.5rem;
 }
+
+.detalleVerPagina {
+  font-size: 0.78rem;
+  color: var(--purple-light);
+  text-decoration: none;
+  opacity: 0.8;
+  transition: opacity 0.2s;
+}
+.detalleVerPagina:hover { opacity: 1; }
 
 .detalleCerrarBtn {
   background: rgba(255,255,255,0.06);
@@ -1080,4 +1090,44 @@
   font-size: 0.8rem;
   color: #f87171;
   margin: 0;
+}
+
+/* ─── Paginación ─── */
+.paginacion {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 2rem 0 1rem;
+}
+
+.paginaBtn {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 0.6rem;
+  background: var(--dark2);
+  border: 1px solid var(--border);
+  color: var(--gray);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.paginaBtn:hover:not(:disabled) {
+  border-color: var(--purple-border);
+  color: var(--purple-light);
+}
+
+.paginaBtn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.paginaBtnActiva {
+  background: var(--purple);
+  border-color: var(--purple);
+  color: var(--white);
+  font-weight: 600;
 }

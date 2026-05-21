@@ -59,6 +59,12 @@ export const actualizarIntervencion = async (intervencionId: number, intervencio
   return (res.data?.data ?? res.data) as Intervencion;
 };
 
+// Admin: Cambiar estado del equipo en taller
+export const actualizarEstadoEquipo = async (equipoId: number, estado: string) => {
+  const res = await api.patch(`/equipos/${equipoId}/estado`, { estado });
+  return (res.data?.data ?? res.data) as Equipo;
+};
+
 export interface EquipoExternoRequest {
   clienteNombreManual: string
   clienteEmailManual?: string

@@ -10,9 +10,10 @@ import {
   getDirecciones, crearDireccion, actualizarDireccion, eliminarDireccion, setPrincipal,
   type Direccion, type DireccionRequest,
 } from '../services/direccionService'
+import { solicitarDevolucion, getMisDevoluciones, type Devolucion } from '../services/adminService'
 import styles from '../styles/Perfil.module.css'
 
-type Seccion = 'info' | 'direccion' | 'password' | 'pedidos' | 'eliminar'
+type Seccion = 'info' | 'direccion' | 'password' | 'pedidos' | 'devoluciones' | 'eliminar'
 
 const estadoLabel: Record<string, { label: string; color: string }> = {
   PENDIENTE:  { label: 'Pendiente',  color: 'yellow'  },
@@ -35,6 +36,12 @@ function Perfil() {
   const [exito, setExito] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
+  const [devoluciones, setDevoluciones] = useState<Devolucion[]>([])
+  const [pedidoDevolucion, setPedidoDevolucion] = useState<number | null>(null)
+  const [motivoDevolucion, setMotivoDevolucion] = useState('')
+  const [enviandoDevolucion, setEnviandoDevolucion] = useState(false)
+  const [devolucionMsg, setDevolucionMsg] = useState<{ id: number; ok: boolean; texto: string } | null>(null)
+
   // ─── Forms ───
   const [infoForm, setInfoForm] = useState({ nombre: '', telefono: '' })
   const [passForm, setPassForm] = useState({ passwordActual: '', passwordNueva: '', confirmar: '' })
@@ -50,11 +57,12 @@ function Perfil() {
     if (!isAuthenticated) { navigate('/login'); return }
     
     // Llamadas limpias sin token
-    Promise.all([getPerfil(), getMisPedidos(), getDirecciones()])
-      .then(([p, ped, dirs]) => {
+    Promise.all([getPerfil(), getMisPedidos(), getDirecciones(), getMisDevoluciones()])
+      .then(([p, ped, dirs, devs]) => {
         setPerfil(p)
         setPedidos(ped)
         setDirecciones(dirs)
+        setDevoluciones(devs)
         setInfoForm({ nombre: p.nombre, telefono: p.telefono || '' })
       })
       .finally(() => setLoading(false))
@@ -159,6 +167,23 @@ function Perfil() {
     }
   }
 
+  const handleSolicitarDevolucion = async (pedidoId: number) => {
+    if (!motivoDevolucion.trim()) return
+    setEnviandoDevolucion(true)
+    try {
+      const dev = await solicitarDevolucion(pedidoId, motivoDevolucion)
+      setDevoluciones(prev => [...prev, dev])
+      setPedidoDevolucion(null)
+      setMotivoDevolucion('')
+      setDevolucionMsg({ id: pedidoId, ok: true, texto: 'Solicitud enviada. Te contactaremos pronto.' })
+    } catch (err: unknown) {
+      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message || 'Error al enviar la solicitud'
+      setDevolucionMsg({ id: pedidoId, ok: false, texto: msg })
+    } finally {
+      setEnviandoDevolucion(false)
+    }
+  }
+
   const formatPrecio = (p: number) => `$${p.toLocaleString('es-CL')}`
   const formatFecha = (f: string) => new Date(f).toLocaleDateString('es-CL', { year: 'numeric', month: 'long', day: 'numeric' })
 
@@ -169,7 +194,7 @@ function Perfil() {
       {/* ─── Header ─── */}
       <header className={styles.header}>
         <Link to="/" className={styles.logo}>
-          Spicy<span className={styles.accent}>Techzz</span>
+          Nex<span className={styles.accent}>yra</span>
         </Link>
         <div className={styles.headerActions}>
           <Link to="/tienda" className={styles.headerLink}>Tienda</Link>
@@ -193,8 +218,9 @@ function Perfil() {
               { id: 'info',     label: 'Mi información'    },
               { id: 'direccion',label: 'Mis direcciones'      },
               { id: 'password', label: 'Cambiar contraseña' },
-              { id: 'pedidos',  label: 'Mis pedidos'        },
-              { id: 'eliminar', label: 'Eliminar cuenta'    },
+              { id: 'pedidos',      label: 'Mis pedidos'        },
+              { id: 'devoluciones', label: 'Mis devoluciones'   },
+              { id: 'eliminar',     label: 'Eliminar cuenta'    },
             ] as { id: Seccion; label: string }[]).map(item => (
               <button
                 key={item.id}
@@ -385,6 +411,89 @@ function Perfil() {
                               <span className={styles.grayText}>Total</span>
                               <span className={styles.pedidoTotalFinal}>{formatPrecio(pedido.total)}</span>
                             </div>
+
+                            {pedido.estado === 'ENTREGADO' && (() => {
+                              const devExistente = devoluciones.find(d => d.pedidoId === pedido.id)
+                              const estadoColores: Record<string, string> = { PENDIENTE: '#fbbf24', APROBADA: '#4ade80', RECHAZADA: '#f87171' }
+                              const estadoLabels: Record<string, string> = { PENDIENTE: 'Pendiente de revisión', APROBADA: 'Devolución aprobada', RECHAZADA: 'Devolución rechazada' }
+                              if (devExistente) return (
+                                <div className={styles.devolucionEstado}>
+                                  <span style={{ color: estadoColores[devExistente.estado] }}>{estadoLabels[devExistente.estado]}</span>
+                                  {devExistente.adminNota && <span className={styles.devolucionNota}>Nota: {devExistente.adminNota}</span>}
+                                </div>
+                              )
+                              if (devolucionMsg?.id === pedido.id) return (
+                                <p className={styles.devolucionMsg} style={{ color: devolucionMsg.ok ? '#4ade80' : '#f87171' }}>
+                                  {devolucionMsg.texto}
+                                </p>
+                              )
+                              if (pedidoDevolucion === pedido.id) return (
+                                <div className={styles.devolucionForm}>
+                                  <textarea
+                                    className={styles.devolucionTextarea}
+                                    placeholder="Describe el motivo de la devolución..."
+                                    value={motivoDevolucion}
+                                    onChange={e => setMotivoDevolucion(e.target.value)}
+                                    rows={3}
+                                  />
+                                  <div className={styles.devolucionBtns}>
+                                    <button
+                                      className={styles.btnEnviarDevolucion}
+                                      onClick={() => handleSolicitarDevolucion(pedido.id)}
+                                      disabled={enviandoDevolucion || !motivoDevolucion.trim()}
+                                    >
+                                      {enviandoDevolucion ? 'Enviando...' : 'Enviar solicitud'}
+                                    </button>
+                                    <button className={styles.btnCancelarDevolucion} onClick={() => setPedidoDevolucion(null)}>
+                                      Cancelar
+                                    </button>
+                                  </div>
+                                </div>
+                              )
+                              return (
+                                <button className={styles.btnDevolucion} onClick={() => setPedidoDevolucion(pedido.id)}>
+                                  Solicitar devolución
+                                </button>
+                              )
+                            })()}
+                          </div>
+                        )}
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* ─── Devoluciones ─── */}
+          {seccion === 'devoluciones' && (
+            <div className={styles.section}>
+              <h2 className={styles.sectionTitle}>Mis devoluciones</h2>
+              <p className={styles.sectionDesc}>Historial de solicitudes de devolución enviadas.</p>
+              {devoluciones.length === 0 ? (
+                <div className={styles.empty}>
+                  <p>No tienes solicitudes de devolución.</p>
+                </div>
+              ) : (
+                <div className={styles.devList}>
+                  {devoluciones.map(dev => {
+                    const colorEstado = { PENDIENTE: '#fbbf24', APROBADA: '#4ade80', RECHAZADA: '#f87171' }[dev.estado]
+                    const labelEstado = { PENDIENTE: 'Pendiente', APROBADA: 'Aprobada', RECHAZADA: 'Rechazada' }[dev.estado]
+                    return (
+                      <div key={dev.id} className={styles.devCard}>
+                        <div className={styles.devCardHeader}>
+                          <span className={styles.devPedido}>Pedido #{dev.numeroPedido}</span>
+                          <span className={styles.devBadge} style={{ color: colorEstado, borderColor: `${colorEstado}33`, background: `${colorEstado}11` }}>
+                            {labelEstado}
+                          </span>
+                        </div>
+                        <p className={styles.devMotivo}>{dev.motivo}</p>
+                        <span className={styles.devFecha}>{formatFecha(dev.fechaSolicitud)}</span>
+                        {dev.adminNota && (
+                          <div className={styles.devNota}>
+                            <span className={styles.devNotaLabel}>Nota del equipo:</span>
+                            <span>{dev.adminNota}</span>
                           </div>
                         )}
                       </div>

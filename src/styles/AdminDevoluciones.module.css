@@ -1,0 +1,195 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  animation: fadeIn 0.3s ease-out;
+}
+
+.loading, .empty {
+  text-align: center;
+  color: var(--gray);
+  padding: 2.5rem;
+  font-size: 0.9rem;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.errorMsg {
+  font-size: 0.82rem;
+  color: #f87171;
+  background: rgba(248,113,113,0.08);
+  border: 1px solid rgba(248,113,113,0.2);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 1rem;
+  margin: 0;
+}
+
+.alertPendientes {
+  background: rgba(234,179,8,0.08);
+  border: 1px solid rgba(234,179,8,0.2);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 1rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #fbbf24;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.devRow {
+  background: var(--dark2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  transition: border-color 0.2s;
+}
+.devRow:hover { border-color: var(--purple-border); }
+.devRowPendiente { border-left: 3px solid rgba(234,179,8,0.5); }
+
+.devHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.devMeta {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.pedidoNum {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--white);
+}
+
+.fecha {
+  font-size: 0.75rem;
+  color: var(--gray);
+}
+
+.badge {
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 0.2rem 0.6rem;
+  border-radius: 100px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  flex-shrink: 0;
+}
+.badgePendiente { background: rgba(234,179,8,0.1); color: #fbbf24; border: 1px solid rgba(234,179,8,0.25); }
+.badgeAprobada  { background: rgba(34,197,94,0.1); color: #4ade80; border: 1px solid rgba(34,197,94,0.2); }
+.badgeRechazada { background: rgba(248,113,113,0.1); color: #f87171; border: 1px solid rgba(248,113,113,0.2); }
+
+.devCliente {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.clienteNombre {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--white);
+}
+
+.clienteEmail {
+  font-size: 0.78rem;
+  color: var(--gray);
+}
+
+.devMotivo {
+  font-size: 0.82rem;
+  color: var(--gray);
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.motivoLabel { font-weight: 600; color: var(--purple-light); flex-shrink: 0; }
+.motivoTexto { color: var(--gray); }
+
+.adminNota {
+  font-size: 0.78rem;
+  color: var(--gray);
+  background: rgba(255,255,255,0.03);
+  border-radius: var(--radius-sm);
+  padding: 0.45rem 0.75rem;
+}
+.notaLabel { font-weight: 600; color: var(--purple-light); }
+
+.acciones {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-top: 0.25rem;
+  border-top: 1px solid var(--border);
+  margin-top: 0.1rem;
+}
+
+.notaInput {
+  background: var(--dark3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.75rem;
+  color: var(--white);
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  outline: none;
+  resize: vertical;
+  transition: border-color 0.2s;
+  line-height: 1.5;
+}
+.notaInput:focus { border-color: var(--purple-light); }
+.notaInput::placeholder { color: #555; }
+
+.accionBtns {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.aprobarBtn {
+  background: rgba(34,197,94,0.12);
+  color: #4ade80;
+  border: 1px solid rgba(34,197,94,0.3);
+  border-radius: var(--radius-sm);
+  padding: 0.4rem 1rem;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.aprobarBtn:hover:not(:disabled) { background: rgba(34,197,94,0.22); }
+.aprobarBtn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.rechazarBtn {
+  background: rgba(248,113,113,0.1);
+  color: #f87171;
+  border: 1px solid rgba(248,113,113,0.25);
+  border-radius: var(--radius-sm);
+  padding: 0.4rem 1rem;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.rechazarBtn:hover:not(:disabled) { background: rgba(248,113,113,0.18); }
+.rechazarBtn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}

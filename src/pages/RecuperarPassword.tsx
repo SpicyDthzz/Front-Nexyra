@@ -32,7 +32,7 @@ function RecuperarPassword() {
       <div className={styles.authCard}>
         <div className={styles.headerArea}>
           <Link to="/" className={styles.logo}>
-            Spicy<span className={styles.accent}>Techzz</span>
+            Nex<span className={styles.accent}>yra</span>
           </Link>
           <h1 className={styles.title}>Recuperar cuenta</h1>
           <p className={styles.subtitle}>Ingresa tu correo y te enviaremos una nueva contraseña temporal.</p>

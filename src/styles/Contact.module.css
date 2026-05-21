@@ -153,6 +153,43 @@
   transform: translateY(-2px);
 }
 
+.ctaDivider {
+  width: 100%;
+  height: 1px;
+  background: var(--purple-border);
+  margin: 1.5rem 0;
+  opacity: 0.5;
+}
+
+.ctaAltDesc {
+  font-size: 0.85rem;
+  color: var(--gray);
+  line-height: 1.6;
+  margin-bottom: 1rem;
+}
+
+.contactoBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: transparent;
+  color: var(--purple-light);
+  border: 1px solid var(--purple-border);
+  padding: 0.75rem 1.5rem;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+
+.contactoBtn:hover {
+  background: var(--purple-bg);
+  border-color: var(--purple-light);
+  transform: translateY(-2px);
+}
+
 /* ─── Responsive ─── */
 @media (max-width: 900px) {
   .mainContent {

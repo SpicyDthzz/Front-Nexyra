@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import styles from '../styles/Contact.module.css'
 
 const contactMethods = [
@@ -61,6 +62,17 @@ function Contact() {
                 </div>
               </a>
             ))}
+            <Link to="/contacto" className={styles.method}>
+              <div className={styles.methodIcon}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                </svg>
+              </div>
+              <div className={styles.methodText}>
+                <strong>Contacto</strong>
+                <span>Escríbenos directamente desde nuestra página</span>
+              </div>
+            </Link>
           </div>
 
           <div className={styles.cta}>
